@@ -1428,6 +1428,8 @@ body:has(dialog[open]) {
     function foil(x, y, chord, angle) {
         ctx.save();
         ctx.translate(x, y);
+        // 各课剖面统一采用前缘在右，正攻角抬头的约定。
+        ctx.scale(-1, 1);
         ctx.rotate(angle * deg);
         const shape = (p, s) => [(p - 0.5) * chord, s * 0.085 * chord * sin(PI * p ** 0.65)];
         path([...curve((p) => shape(p, -1)), ...curve((p) => shape(1 - p, 1))], ink, 2.5, "#b9dfdc");
@@ -1586,22 +1588,28 @@ body:has(dialog[open]) {
         "02",
         "同样的地速，迎风和顺风差在哪？",
         ["风速（向右为正）", "m/s", -10, 4, 16, 1],
-        "飞机始终以 10 m/s 向右飞。让顺风追上飞机，再让它超过飞机。",
+        "机头朝右，地速始终是 +10 m/s。先选 +4 和 −4，再试试顺风追上并超过飞机。",
         (v, t) => {
             const u = 10 - v;
-            heli(145, 84, 0.83);
+            // 机头朝右，与地速正方向一致。
+            ctx.save();
+            ctx.translate(160, 84);
+            ctx.scale(-1, 1);
+            heli(0, 0, 0.83);
+            ctx.restore();
             label(140, 145, "站在地面看", dim);
             for (const [i, [n, s, c]] of [
                 ["地速", 10, ink],
                 ["风速", v, blue],
                 ["空速", u, sea],
             ].entries()) {
-                const y = 32 + i * 52;
-                label(300, y, n, c);
+                const y = 32 + i * 50;
+                label(284, y, n, c);
                 circle(387, y, 4, c);
                 arrow(387, y, 387 + s * 7, y, c, 5);
             }
-            if (u) wind(360 + Math.sign(u) * 145, 199, 290, t * 3, -Math.sign(u));
+            if (u) wind(365 + 7 * u, 199, 14 * abs(u), t * 3, -Math.sign(u));
+            else label(365, 199, "相对静止", blue);
             label(108, 199, "机上看到的气流", blue);
             return [
                 "地速|10 m/s",
@@ -1613,32 +1621,50 @@ body:has(dialog[open]) {
     );
     scene(
         "03",
-        "让同样多的空气通过更小的出口",
+        "空气向下加速，风扇为什么受到向上的力？",
         ["出口面积", "m²", 0.2, 0.25, 0.5, 0.01],
-        "把出口从 0.50 m² 缩到一半。观察相邻蓝点通过出口时的间距。",
-        (a, t) => {
-            const v = 2 / a,
-                ratio = a / 0.5;
-            // 等深流管，宽度随位置线性变化。按已扫过的体积放置等时间间隔的质点。
+        "上方是入口，下方是出口，向下为正。播放时出口从 0.50 m² 缩到 0.25 m²，看看蓝点在出口附近怎样拉开间距。",
+        (area, t) => {
+            const inlet = 4,
+                rate = 0.5 * inlet,
+                mass = 1.2 * rate;
+            const outlet = rate / area;
+            const force = mass * (outlet - inlet);
+            const power = 0.5 * mass * (outlet ** 2 - inlet ** 2);
+
+            // u 是沿流线的归一化时间。对速度积分得到竖直位置，等深流管的宽度与速度成反比。
             const pos = (u, j) => {
-                const z = (u * (1 + ratio)) / 2,
-                    f = (2 * z) / (1 + sqrt(1 - 2 * (1 - ratio) * z));
-                return [42 + 476 * f, 121 + 70 * j * (1 - (1 - ratio) * f)];
+                const speed = inlet + (outlet - inlet) * u ** 2 * (3 - 2 * u);
+                const dist = inlet * u + (outlet - inlet) * (u ** 3 - 0.5 * u ** 4);
+                return [251 + j * 104 * inlet / speed, 16 + 208 * dist / ((inlet + outlet) / 2)];
             };
-            for (const j of [-1, -0.66, -0.33, 0, 0.33, 0.66, 1]) {
-                const p = (u) => pos(u, j);
-                path(curve(p), abs(j) === 1 ? ink : light, abs(j) === 1 ? 3 : 1);
-                if (abs(j) < 1) dots(p, t * 1.5, 12, blue, 4);
+            for (const j of [-1, -2 / 3, -1 / 3, 0, 1 / 3, 2 / 3, 1]) {
+                const trajectory = (u) => pos(u, j);
+                const wall = abs(j) === 1;
+                path(curve(trajectory), wall ? ink : light, wall ? 3 : 1.3);
+                if (!wall) dots(trajectory, t * 3, 9, blue, 3.6);
             }
-            label(95, 24, "入口 4 m/s");
-            label(456, 24, "出口 " + fmt(v, 1) + " m/s", sea);
-            arrow(42, 215, 102, 215, blue);
-            arrow(354, 215, 354 + 15 * v, 215, sea);
+            // 在局部速度等于进出口均速的位置画理想风扇盘。
+            const [edge, y] = pos(0.5, 1);
+            disc(251, y, edge - 251);
+            label(71, 22, "入口 0.50 m²", ink, 18);
+            label(71, 47, "4 m/s", blue);
+            arrow(71, 61, 71, 61 + 6 * inlet, blue, 4);
+            label(71, 104, "向下为正", dim, 17);
+            arrow(71, 181 - 6 * outlet, 71, 181, blue, 4);
+            label(71, 197, fmt(outlet, 2) + " m/s", blue);
+            label(71, 222, "出口 " + fmt(area) + " m²", ink, 18);
+
+            label(456, 21, "风扇受力", sea);
+            label(456, 220, "空气受力", sun);
+            arrow(456, 103, 456, 103 - force * 4.5, sea, 6);
+            arrow(456, 137, 456, 137 + force * 4.5, sun, 6);
+            label(456, 120, "各 " + fmt(force) + " N", ink);
             return [
-                "质量流率|2.40 kg/s",
-                "出口速度|" + fmt(v) + " m/s",
-                "动量增量率|" + fmt(2.4 * (v - 4)) + " N",
-                "假设密度不变，风扇对空气做功。每秒进出都是 2.4 kg，出口越窄，空气越快。进出口等压且忽略其他外力时，反作用力与加速方向相反。",
+                "质量流率|" + fmt(mass) + " kg/s",
+                "空气受力 ↓|" + fmt(force) + " N",
+                "理想功率|" + fmt(power, 1) + " W",
+                "黑色横杆表示风扇盘。蓝色箭头表示气流速度，右侧箭头分别表示风扇和空气受的力。取密度 1.2 kg/m³，进出口等压，忽略其他外力和损失。出口面积减半时，流速翻倍，空气受到向下的力，风扇受到等大的向上反作用力。",
             ];
         },
     );
@@ -1672,14 +1698,14 @@ body:has(dialog[open]) {
         "05",
         "一片桨上，桨根和桨尖的风一样吗？",
         ["离轴距离占半径的比例", "%", 23, 75, 100, 1],
-        "保持 3200 RPM，把白点从里向外移。看同一圈里它要走多长的路。",
+        "保持 3200 RPM，把青色桨上的橙圈从里向外移。看同一圈里它要走多长的路。",
         (v, t) => {
             const f = v / 100,
                 u = tip * f,
                 a = 0.8 + 1.45 * t;
             rotor(144, 120, 100, a);
             circle(144, 120, f * 100, null, sea, 2);
-            circle(144 + 100 * f * cos(a), 120 + 100 * f * sin(a), 7, "white", sea, 3);
+            circle(144 + 100 * f * cos(a), 120 + 100 * f * sin(a), 7, "white", sun, 3);
             label(310, 42, "截面速度", sea, 19, "left");
             bar(310, 76, 200, f, sea);
             label(310, 134, "与声速相比", blue, 19, "left");
@@ -1697,42 +1723,47 @@ body:has(dialog[open]) {
         "06",
         "迎风抬头，升力怎样变化？",
         ["攻角", "°", -8, 4, 8, 0.5],
-        "空气从左向右流，前缘在左边。把攻角调到零，再调成负值。",
+        "前缘在右，翼型向右上方运动，速度方向比水平线高 2°。弦线抬起 6° 时，攻角是多少？",
         (a, t) => {
-            wind(30, 120, 108, 4 * t);
-            foil(294, 120, 265, a);
-            line(150, 120, 445, 120, light, 1.5, true);
-            arrow(277, 120, 277, 120 - 11 * a, sea, 6);
-            arrow(284, 120, 354, 120, sun);
-            label(276, a >= 0 ? 18 : 220, "升力", sea);
-            label(454, 85, "阻力 →", sun);
-            label(92, 192, "相对气流", blue);
-            label(388, 193, "水平线为基准", dim, 17);
+            // 以运动方向为基准画力和相对风，最后单独画水平基准。
+            line(48, 120, 521, 120, light, 1.5, true);
+            ctx.save();
+            ctx.translate(251, 120);
+            ctx.rotate(-2 * deg);
+            wind(278, 0, 108, 4 * t, -1);
+            foil(0, 0, 265, a);
+            arrow(0, 0, 0, -10 * a, sea, 6);
+            arrow(0, 0, -86, 0, sun);
+            ctx.restore();
+            label(245, a >= 0 ? 23 : 219, a === 0 ? "升力为零" : "升力", sea);
+            label(101, 80, "阻力", sun);
+            label(470, 55, "相对气流", blue);
+            label(441, 193, "弦线 " + fmt(a + 2, 1) + "°", dim, 18);
             const cl = 2 * PI * a * deg;
             return [
                 "升力系数|" + fmt(cl, 3),
                 "升力|" + fmt(9.8 * cl) + " N",
                 "阻力|0.196 N",
-                "用对称薄翼小攻角近似，动压乘面积为 9.8 N，教学中固定阻力系数为 0.02。升力垂直于来流，阻力顺着来流。阻力箭头放大显示。",
+                "攻角 = 弦线角 − 运动方向角。相对气流和阻力朝左下，升力垂直于运动方向。这里用对称薄翼近似，取 qS = 9.8 N、CD = 0.02，放大了阻力箭头。正文另用实测力反算系数。",
             ];
         },
     );
     scene(
         "07",
         "绕翼型的环量怎样改变升力？",
-        ["顺时针环量（逆时针为负）", "m²/s", -0.4, 0.2, 0.4, 0.01],
-        "先把环量调到零，再反转方向。蓝点单独表示绕行分量，左边表示均匀来流。",
+        ["环量（逆时针为正）", "m²/s", -0.4, 0.2, 0.4, 0.01],
+        "右边的来流向左，环上的蓝点只表示绕行分量。先调到零，再反转方向。",
         (g, t) => {
-            wind(24, 120, 91, t * 4);
+            wind(536, 120, 91, t * 4, -1);
             foil(273, 120, 201, 0);
             const loop = (u) => [273 + 133 * cos(turn * u), 120 + 83 * sin(turn * u)];
             path(curve(loop), light, 2);
             if (g) {
-                dots(loop, t * Math.sign(g) * 4, 14, blue, 4);
-                arrow(273 - 26 * Math.sign(g), 37, 273 + 26 * Math.sign(g), 37, blue);
-                arrow(484, 120, 484, 120 - g * 201, sea, 7);
+                dots(loop, -t * Math.sign(g) * 4, 14, blue, 4);
+                arrow(273 + 26 * Math.sign(g), 37, 273 - 26 * Math.sign(g), 37, blue);
+                arrow(76, 120, 76, 120 - g * 201, sea, 7);
             }
-            label(484, 22, "升力", sea);
+            label(76, g < 0 ? 218 : 22, g === 0 ? "升力为零" : "升力", sea);
             label(280, 221, "环量分量示意", dim, 17);
             return [
                 "来流|40 m/s",
@@ -1741,7 +1772,7 @@ body:has(dialog[open]) {
                     (g === 0 ? "零"
                     : g > 0 ? "向上"
                     : "向下"),
-                "把绕行速度与来流叠加，顺时针时上方加快、下方减慢。理想二维流中，每米升力的大小等于密度 × 来流速率 × 环量大小。蓝色闭环是分解示意，空气不必绕翼兜圈。",
+                "把绕行速度与来流叠加，逆时针时上方加快、下方减慢。理想二维流中，每米升力的大小等于密度 × 来流速率 × 环量大小。蓝色闭环是分解示意，空气不必绕翼兜圈。",
             ];
         },
     );
@@ -1749,32 +1780,32 @@ body:has(dialog[open]) {
         "08",
         "为什么抬头太多反而托不住？",
         ["示意攻角", "°", 0, 8, 24, 1],
-        "从小角度开始，沿上表面往右看。橙点标出气流开始离开表面的位置。",
+        "从小角度开始，从右侧前缘沿上表面往左看。橙点标出气流开始离开表面的位置。",
         (a, t) => {
             const s = Math.max(0, (a - 6) / 18),
                 separate = 1 - 0.86 * s;
             function roof(p) {
                 const x = (p - 0.5) * 294,
                     y = -25 * sin(PI * p ** 0.65);
-                return [263 + x * cos(a * deg) - y * sin(a * deg), 122 + x * sin(a * deg) + y * cos(a * deg)];
+                return [297 - x * cos(a * deg) + y * sin(a * deg), 122 + x * sin(a * deg) + y * cos(a * deg)];
             }
-            foil(263, 122, 294, a);
+            foil(297, 122, 294, a);
             const [X, Y] = roof(separate);
             for (let j = 0; j < 3; j++) {
                 const flow = (u) => {
-                    const x = 24 + 510 * u,
-                        p = (x - 118) / 294,
+                    const distance = 510 * u,
+                        p = (distance - 94) / 294,
                         off = 9 + j * 17;
                     if (p < 0)
                         return [
-                            24 + ((roof(0)[0] - 24) * (x - 24)) / 94,
-                            roof(0)[1] - off + 18 * (1 - x / 118),
+                            536 + ((roof(0)[0] - 536) * distance) / 94,
+                            roof(0)[1] - off + 14 * (1 - distance / 94),
                         ];
                     if (p <= separate) {
                         const [xx, y] = roof(p);
                         return [xx, y - off];
                     }
-                    return [X + 294 * (p - separate), Y - off + (p - separate) * (56 - 65 * s)];
+                    return [X - 294 * (p - separate), Y - off + (p - separate) * (56 - 65 * s)];
                 };
                 path(curve(flow), blue, 1.6);
                 dots(flow, t * 4, 9, blue);
@@ -1782,15 +1813,15 @@ body:has(dialog[open]) {
             if (s > 0) {
                 circle(X, Y, 6, sun);
                 if (s > 0.25) {
-                    const eddy = (u) => [410 + 58 * s * cos(turn * u), 123 + 26 * s * sin(turn * u)];
+                    const eddy = (u) => [150 - 58 * s * cos(turn * u), 123 + 26 * s * sin(turn * u)];
                     path(curve(eddy), sun, 2);
                     dots(eddy, t * 4, 6, sun, 3.5);
                 }
             }
-            label(132, 211, "蓝线 · 主流", blue);
-            label(402, 211, s > 0 ? "橙点 · 分离位置" : "附着流", sun);
+            label(425, 218, "蓝线 · 主流向左", blue);
+            label(132, 218, s > 0 ? "橙点 · 分离位置" : "附着流", sun);
             return [
-                "前缘|左侧",
+                "前缘|右侧",
                 "分离范围|" +
                     (s === 0 ? "未示出"
                     : s < 0.5 ? "靠近后缘"
@@ -1817,15 +1848,21 @@ body:has(dialog[open]) {
                 path(curve(p), blue, 2);
                 dots(p, t * 3, 10, blue);
             }
-            for (const i of [-1, 0, 1]) arrow(280 + i * 55, 130, 280 + i * 55, 130 + 345 / ar, sea, 4);
+            // 俯视时下洗指向纸内，不能画成沿飞行反方向的箭头。
+            for (const i of [-1, 0, 1]) {
+                const x = 280 + i * 55, r = 98 / ar;
+                circle(x, 157, r, null, sea, 2.5);
+                for (const sign of [-1, 1])
+                    line(x - r * .62, 157 - sign * r * .62, x + r * .62, 157 + sign * r * .62, sea, 2.5);
+            }
             label(280, 25, "俯视 · 机翼向上方前进");
-            label(280, 218, "下洗强度示意", sea, 17);
+            label(280, 206, "下洗入纸面", sea, 17);
             const cd = 0.36 / (PI * 0.8 * ar);
             return [
                 "升力|60 N",
                 "诱阻系数|" + fmt(cd, 4),
                 "诱导阻力|" + fmt(100 * cd) + " N",
-                "蓝线示意两侧反向卷起的尾涡。青色箭头用长度表示垂直纸面的下洗强度。固定升力、面积和效率因子，展弦比增大，下洗和升力向后的分量都减小。",
+                "蓝线示意两侧反向卷起的尾涡。青色圈叉表示气流垂直进入屏幕，圈越大，下洗越强。固定升力、面积和效率因子，展弦比增大，下洗和升力向后的分量都减小。",
             ];
         },
     );
@@ -1833,25 +1870,27 @@ body:has(dialog[open]) {
     scene(
         "10",
         "转一圈时，两片桨的桨距一样吗？",
-        ["青色桨的方位", "°", 0, 60, 360, 1],
-        "看左边两片桨的颜色，再看右边对应的剖面。分别停在 0°、90° 和 180°。",
+        ["青色桨的方位", "°", 0, 0, 360, 1],
+        "左图俯视，机头朝上，方位从机头开始顺时针增加。右图把两片桨的前缘都转向右侧，方便比较桨距。",
         (a) => {
-            const change = 4 * cos(a * deg);
-            rotor(135, 119, 94, -a * deg);
-            label(255, 120, "0°", dim, 16);
-            label(135, 13, "90°", dim, 16);
+            const change = 2 * cos(a * deg);
+            rotor(135, 119, 82, (a - 90) * deg);
+            label(135, 15, "0°", dim, 17);
+            label(249, 119, "90°", dim, 17);
+            label(135, 223, "180°", dim, 17);
+            label(23, 119, "270°", dim, 16);
             for (const s of [1, -1]) {
                 const y = s > 0 ? 68 : 178,
-                    pitch = 6 + s * change;
+                    pitch = 5 + s * change;
                 line(312, y, 520, y, light, 2, true);
                 foil(417, y, 178, pitch);
                 label(415, y - 41, "桨距 " + fmt(pitch, 1) + "°", s > 0 ? sea : blue);
             }
             return [
-                "总距|6°",
-                "青色桨增量|" + fmt(change, 1) + "°",
-                "蓝色桨增量|" + fmt(-change, 1) + "°",
-                "总距让两片桨一起抬头。这里再加一个随方位变化的周期量，一片增加，另一片就减少，两片的平均值仍是 6°。",
+                "总距|5°",
+                "青色桨距|" + fmt(5 + change, 1) + "°",
+                "蓝色桨距|" + fmt(5 - change, 1) + "°",
+                "总距让两片桨一起抬头。这里叠加 2° × cos ψ 的周期变距。每转四分之一圈，青色桨的桨距依次为 7°、5°、3°、5°。两片桨的平均桨距始终是 5°。",
             ];
         },
     );
@@ -1890,7 +1929,7 @@ body:has(dialog[open]) {
         "12",
         "下降时，能一直沿用爬升公式吗？",
         ["爬升速度 ÷ 悬停诱导速度", "", -3, 1, 2, 0.05],
-        "从正值慢慢拖向负值。中间的橙色回卷表示流动可能变得复杂。",
+        "右边青色箭头表示飞机速度，向上为正。左边蓝点表示空气相对桨盘的运动，向下穿盘为正。从爬升拖到快速下降，看气流何时反向。",
         (x, t) => {
             const normal = x >= 0,
                 fast = x <= -2,
@@ -1926,8 +1965,8 @@ body:has(dialog[open]) {
                 sea,
             );
             label(
-                447,
-                222,
+                170,
+                224,
                 normal ? "向下穿盘"
                 : fast ? "向上穿盘"
                 : "可能回卷",
@@ -1979,28 +2018,29 @@ body:has(dialog[open]) {
     scene(
         "14",
         "同一片桨，为什么桨根攻角更小？",
-        ["取样半径", "% R", 23, 75, 100, 1],
-        "桨距固定 6°，轴向来流固定 6 m/s。把测点从桨根移到桨尖，观察橙线何时越过青线。",
+        ["取样半径", "m", 0.1, 0.3, 0.4375, 0.0005],
+        "按正文算例，桨距为 6°，轴向速度为 5 m/s，半径 0.30 m 处的切向速度为 100 m/s。保持转速不变，将测点移向桨根，看橙线何时越过青线。",
         (v) => {
-            const u = (tip * v) / 100,
-                phi = atan2(6, u) / deg;
+            const u = (100 / 0.3) * v,
+                axial = 5,
+                phi = atan2(axial, u) / deg;
             line(48, 192, 508, 192, light, 2, true);
             const X = 48 + u * 3;
             arrow(48, 192, X, 192, ink);
-            arrow(X, 192, X, 174, blue);
-            arrow(48, 192, X, 174, sun, 4);
+            arrow(X, 192, X, 192 - axial * 3, blue);
+            arrow(48, 192, X, 192 - axial * 3, sun, 4);
             line(48, 192, 511, 192 - 463 * Math.tan(6 * deg), sea, 3);
             label(68, 27, "桨根", dim, 16);
             line(121, 27, 440, 27, ink, 6);
-            circle(121 + (319 * (v - 23)) / 77, 27, 7, "white", sea, 3);
+            circle(121 + (319 * (v - 0.1)) / (0.4375 - 0.1), 27, 7, "white", sea, 3);
             label(492, 27, "桨尖", dim, 16);
-            label(164, 94, "相对运动方向", sun);
+            label(164, 94, "桨相对空气的运动", sun);
             label(407, 103, "桨叶弦线", sea);
             label(280, 217, "切向速度 →", ink, 17);
             return [
                 "切向速度|" + fmt(u, 1) + " m/s",
-                "来流角|" + fmt(phi) + "°",
-                "攻角|" + fmt(6 - phi) + "°",
+                "来流角|" + fmt(phi, 3) + "°",
+                "攻角|" + fmt(6 - phi, 3) + "°",
                 "橙线由水平切向速度和竖直轴向速度合成。离轴越远，水平分量越大，橙线越平。攻角等于桨距减去来流角，橙线高过弦线时攻角为负。",
             ];
         },
@@ -2095,15 +2135,15 @@ body:has(dialog[open]) {
         "18",
         "用力最大时，桨尖已经最高了吗？",
         ["响应滞后角", "°", 0, 90, 160, 5],
-        "橙线是每圈一次的驱动力矩，青线是挥舞位移。把两座峰拉开，观察它们相差多少方位角。",
+        "橙线是余弦驱动力矩，在 0° 达到峰值。青线是挥舞位移。试试滞后 90° 时，桨尖在哪里最高？",
         (lag) => {
-            const signal = (a) => (u) => 0.5 + 0.4 * cos((u * 360 - 90 - a) * deg);
-            plot(signal(lag), (90 + lag) / 360, "方位角 0° → 360°", "两条曲线分别归一化", signal(0));
+            const signal = (a) => (u) => 0.5 + 0.4 * cos((u * 360 - a) * deg);
+            plot(signal(lag), lag / 360, "方位角 0° → 360°", "两条曲线分别归一化", signal(0));
             label(338, 20, "驱动", sun);
             label(444, 20, "位移", sea);
             return [
-                "驱动峰值|90°",
-                "位移峰值|" + (90 + lag) + "°",
+                "驱动峰值|0°",
+                "位移峰值|" + lag + "°",
                 "相隔|" + fmt((18.75 * lag) / 360) + " ms",
                 "桨叶有惯性。力矩先改变运动速度，位移峰值可以更晚出现。这里人为改变相位并固定幅值，时间按 3200 RPM 换算。90° 只是一种情况。",
             ];
@@ -2144,22 +2184,23 @@ body:has(dialog[open]) {
         "20",
         "尾桨离主轴越远，抗扭越容易吗？",
         ["尾臂长度", "m", 0.27, 0.54, 0.75, 0.01],
-        "俯视机身，固定主轴转矩。把尾臂从 0.54 m 缩到 0.27 m，观察尾桨力箭头。",
+        "俯视，机头朝上。主旋翼顺时针转，反扭矩使机身趋向逆时针转。尾桨向左推机尾，产生顺时针力矩。把尾臂缩短一半，观察所需侧推力。",
         (L) => {
-            const x = 132 + 474 * L,
+            const y = 65 + 200 * L,
                 F = 0.616 / L;
-            circle(132, 115, 88, "#dcefed", light);
-            line(132, 115, x, 115, ink, 8);
-            circle(x, 115, 8, ink);
-            circle(132, 115, 9, ink);
-            const arc = (u) => [132 + 61 * cos(4 * u), 115 + 61 * sin(4 * u)];
+            circle(170, 65, 51, "#dcefed", light);
+            line(170, 65, 170, y, ink, 8);
+            circle(170, y, 8, ink);
+            circle(170, 65, 9, ink);
+            const arc = (u) => [170 + 40 * cos(-4 * u), 65 + 40 * sin(-4 * u)];
             path(curve(arc), sun, 4);
-            arrow(...arc(0.92), ...arc(1), sun, 5);
-            arrow(x, 115, x, 115 - 42 * F, sea, 6);
-            line(132, 190, x, 190, dim, 2, true);
-            label((132 + x) / 2, 210, "尾臂 " + fmt(L) + " m");
-            label(133, 115, "反扭矩", sun);
-            label(394, 24, "尾桨侧推力 ↑", sea);
+            arrow(...arc(0.9), ...arc(1), sun, 5);
+            arrow(170, y, 170 - 42 * F, y, sea, 6);
+            for (const h of [65, y]) line(185, h, 265, h, dim, 1.5, true);
+            line(255, 65, 255, y, dim, 2);
+            label(400, 44, "机身反扭矩 ↺", sun);
+            label(400, 115, "尾臂 " + fmt(L) + " m");
+            label(400, 186, "← 尾桨侧推力", sea);
             return [
                 "待抵消转矩|0.616 N·m",
                 "所需侧推力|" + fmt(F) + " N",
@@ -2202,7 +2243,7 @@ body:has(dialog[open]) {
         "22a",
         "固定桨距，下洗为什么能改变整盘推力？",
         ["统一诱导速度", "m/s", 0, 2.8783, 6, 0.0001],
-        "保持 3200 RPM、桨距 6°。把蓝色下洗调强，观察叶素攻角与整盘推力。",
+        "这里演示第 5 节的固定桨距试验，转速 3200 RPM，桨距 6°。左图取第 9 个径向中点，右图看整盘推力。第 4 节配平算例的桨距为 2.89217°。",
         (v, t) => {
             for (let j = 0; j < 4; j++) {
                 const x = 62 + 60 * j;
@@ -2211,15 +2252,16 @@ body:has(dialog[open]) {
             }
             foil(150, 121, 218, 6);
             const thrust = model.thrust(v);
+            const phi = atan2(v, 0.775 * tip) / deg;
             disc(414, 181, 96);
             arrow(414, 176, 414, 176 - 2.35 * thrust, sea, 8);
-            label(150, 20, "单段 · 0.75R", blue);
+            label(150, 20, "单段 · 0.775R", blue);
             label(414, 211, "整盘推力", sea);
             return [
-                "局部来流角|" + fmt(atan2(v, 0.75 * tip) / deg) + "°",
-                "局部攻角|" + fmt(6 - atan2(v, 0.75 * tip) / deg) + "°",
+                "局部来流角|" + fmt(phi, 3) + "°",
+                "局部攻角|" + fmt(6 - phi, 3) + "°",
                 "整盘推力|" + fmt(thrust) + " N",
-                "左侧只看 0.75R 处的角度，右侧根据整盘推力采样数据插值。冻结机体运动，增大下洗会增大来流角，桨距没变，攻角却减小了。",
+                "左侧只看 0.775R 处的角度，右侧根据整盘推力采样数据插值。冻结机体运动，增大下洗会增大来流角，桨距没变，攻角却减小了。",
             ];
         },
         "blade",
@@ -2244,11 +2286,12 @@ body:has(dialog[open]) {
             line(16, 205, 297, 205, dim, 5);
             disc(157, y, 88);
             label(157, 222, "地面", dim, 16);
+            line(469, 50, 469, 90, dim, 1.5, true);
+            line(469, 140, 469, 180, dim, 1.5, true);
             label(434, 32, "推力倍率", sea);
             bar(347, 67, 171, Math.min(gain / 1.4, 1));
-            label(434, 124, "入流倍率", blue);
+            label(434, 124, "目标入流比", blue);
             bar(347, 159, 171, (reduction * sqrt(gain)) / 1.4, blue);
-            line(469, 50, 469, 180, dim, 1.5, true);
             label(469, 197, "×1", dim, 16);
             return [
                 "离地高度|" + fmt(h * 0.4375, 3) + " m",
@@ -2263,7 +2306,7 @@ body:has(dialog[open]) {
         "22c",
         "同样的速度，侧飞为什么更费力？",
         ["空速（反向为负）", "m/s", -30, 20, 30, 1],
-        "在两次独立试验中，分别让机头和机身侧面迎风。越过零点，观察阻力方向。",
+        "上图沿机身前后方向试验，向前为 +X。下图沿左右方向试验，向右为 +Z。两张图都把各自的正方向画向右。越过零点，观察阻力方向。",
         (v) => {
             const drag = (A) => -0.5 * model.rho * A * v * abs(v) - 0.02 * v;
             const Fx = drag(model.area.x),
@@ -2292,7 +2335,7 @@ body:has(dialog[open]) {
     );
     scene(
         "23",
-        "主轴掉转，尾桨会损失多少推力？",
+        "主轴转速降低，尾桨会损失多少推力？",
         ["主轴转速", "RPM", 1600, 3200, 3600, 10],
         "先回到 3200 RPM，再降到 2880 RPM。转速少了 10%，尾桨静推力上限少了多少？",
         (rpm, t) => {
@@ -2303,13 +2346,13 @@ body:has(dialog[open]) {
             rotor(404, 107, 37, a * 4.5);
             label(132, 218, "主轴", ink);
             label(404, 172, "尾轴 × 4.5", ink);
-            arrow(486, 188, 486, 188 - 2.9 * F, sea, 6);
+            line(486, 188, 486, 188 - 2.9 * F, sea, 11);
             label(481, 18, "上限", sea);
             return [
                 "尾轴转速|" + fmt(rpm * 4.5, 0) + " RPM",
                 "静推力上限|" + fmt(F) + " N",
                 "相对原上限|" + fmt((100 * F) / model.limit(3200), 1) + "%",
-                "两个圆分别正对各自转轴，慢放显示转速比。静推力上限在无损伤、密度固定时给出平方关系。转速剩九成，静推力上限剩 81%，实际可用余量还要扣除抗扭需求。",
+                "两个圆分别正对各自转轴，慢放显示转速比。青色竖条只表示上限大小。静推力上限在无损伤、密度固定时给出平方关系。转速剩九成，静推力上限剩 81%，实际可用余量还要扣除抗扭需求。",
             ];
         },
         "tail",
@@ -2408,19 +2451,19 @@ body:has(dialog[open]) {
     const presets = {
         start: [9, 12.26, 15],
         "01": [-120, 0, 120],
-        "02": [-6, 10, 16],
+        "02": [-4, 4, 10, 14],
         "03": [0.5, 0.25, 0.2],
         "04": [0, 10, 20],
         "05": [25, 75, 100],
         "06": [-4, 0, 4],
         "07": [-0.2, 0, 0.2],
-        "08": [2, 12, 22],
+        "08": [2, 12, 18, 22],
         "09": [5, 8, 16],
-        10: [0, 90, 180],
+        10: [0, 90, 180, 270],
         11: [0.625, 1.25, 2.5],
         12: [-3, -1, 0, 1],
         13: [0, 10, 20],
-        14: [23, 39, 75],
+        14: [0.1, 0.15, 0.3, 0.4375],
         15: [1, 9, 12],
         16: [1, 3, 5],
         17: [0, 20, 60],
@@ -2441,6 +2484,11 @@ body:has(dialog[open]) {
         const { title, control, guide, draw, lab } = scenes[id];
         const [name, unit, min, initial, max, step] = control;
         const duration = id === "25" || id === "26" ? 12 : 8;
+        // 按导读指定的方向播放。时间序列仍从早到晚，03 在算例工况多停留两秒。
+        const descending = ["03", "12", "14", "20", "22b", "23"].includes(id);
+        const from = descending ? max : min;
+        const to = id === "03" ? initial : descending ? min : max;
+        const travel = id === "03" ? duration - 2 : duration;
         if (["22a", "22b", "22c", "23", "24"].includes(id)) model ??= window.lessonModel();
         root.innerHTML = `
     <div class="demo-head"><span>交互图解</span><h2>${title}</h2></div>
@@ -2506,8 +2554,7 @@ body:has(dialog[open]) {
             const dt = Math.min((now - prev) / 1000, 0.08);
             prev = now;
             phase += dt;
-            // 时间序列始终从早到晚，不倒放。每次播完停在终点。
-            input.value = min + (max - min) * Math.min(1, phase / duration);
+            input.value = from + (to - from) * Math.min(1, phase / travel);
             paint();
             if (phase >= duration) stop();
             else frame = requestAnimationFrame(tick);
@@ -2519,7 +2566,7 @@ body:has(dialog[open]) {
                 paused = true;
                 return;
             }
-            if (!paused || input.valueAsNumber === max) phase = 0;
+            if (!paused || phase >= duration) phase = 0;
             paused = false;
             play.textContent = "Ⅱ 暂停演示";
             prev = performance.now();
@@ -2527,8 +2574,9 @@ body:has(dialog[open]) {
         };
         function manual() {
             stop();
-            phase = ((input.valueAsNumber - min) / (max - min)) * duration;
-            paused = true;
+            const fraction = (input.valueAsNumber - from) / (to - from);
+            phase = fraction * travel;
+            paused = fraction >= 0 && fraction <= 1;
             paint();
         }
         input.oninput = manual;
