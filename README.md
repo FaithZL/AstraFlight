@@ -8,7 +8,9 @@
 
 **[打开交互教程](https://faithzl.github.io/AstraFlight/)**　[从预备课开始](https://faithzl.github.io/AstraFlight/#start)
 
-三阶段共 26 课，配有 29 个交互图解和 12 组预先计算的实验数据。可以在手机上拖动滑块、暂停动画、对照读数。学习进度保存在当前浏览器中。
+三阶段共 26 课，配有 30 个交互图解和 12 组预先计算的实验数据。可以在手机上拖动滑块、暂停动画、对照读数。学习进度保存在当前浏览器中。
+
+[第 01 课 · 双板剪切实验](https://faithzl.github.io/AstraFlight/#01/shear)　拖动上板或改变板间距，比较平行板间和桨叶近壁的速度分布。
 
 离线阅读时下载 [docs/index.html](docs/index.html)，用浏览器打开即可。
 

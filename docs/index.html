@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="description" content="零基础直升机空气动力学教程，26 课、29 个交互图解与 12 组飞行仿真实验数据。">
+  <meta name="description" content="零基础直升机空气动力学教程，26 课、30 个交互图解与 12 组飞行仿真实验数据。">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>直升机空气动力学 · AstraFlight</title>
   <style>:root {
@@ -1421,6 +1421,59 @@ body:has(dialog[open]) {
 @media(max-width: 359px) { .worked-math { font-size: 16px } }
 
 
+
+/* Inline diagrams share the course palette and stay legible on small screens. */
+.aero-figure, .shear {
+    --warm: #b44912;
+    --flow: #18669d;
+    margin: 1.2em auto;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--pale);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+}
+[data-theme="dark"] :is(.aero-figure,.shear) { --warm: #ffb177; --flow: #89caff }
+.aero-figure strong { display:block; font-size: 16px; text-align: center }
+.aero-figure svg, .shear svg {
+    display:block; width:100%; max-width: 462px; margin: 6px auto;
+    font: 15px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+.aero-figure figcaption { max-width: 38em; margin:auto }
+.shear { max-width: 590px; background:var(--sheet); padding:12px }
+.shear button { min-height:44px; font-size:15px; font-weight:600; color:var(--strong); padding:0 9px }
+.shear .modes, .shear .buttons { display:flex; flex-wrap:wrap; gap:4px; justify-content:space-between }
+.shear .modes { background:var(--pale); border-radius:12px; padding:4px }
+.shear .modes button { flex:1; border-radius:9px }
+.shear button[aria-pressed="true"] { background:var(--strong); color:var(--sheet) }
+.shear svg { max-width: 420px; background:var(--pale); border-radius:10px; margin:10px auto 5px }
+.shear .handle { cursor:ew-resize; touch-action:pan-y; user-select:none; -webkit-user-select:none }
+.shear .tip { font-size:14px; text-align:center; color:var(--text); margin:6px 0 10px }
+.shear label { display:grid; grid-template-columns:auto minmax(58px,1fr) auto; align-items:center; gap:10px; min-height:46px }
+.shear input { margin:0; width:100%; min-width:0; height:44px; accent-color:var(--accent) }
+.shear output { text-align:right; font-weight:600; color:var(--strong); min-width:5em; font-variant-numeric:tabular-nums }
+.shear .readings { background:var(--hint); padding:10px 12px; border-radius:10px; font-variant-numeric:tabular-nums }
+.shear .readings b { font-size:18px; color:var(--strong) }
+.shear .buttons { margin-top:6px }
+.shear .tips { font-size:14px; border-top:1px solid var(--border); padding-top:9px }
+.shear .scale { height:6px; border-radius:5px; background:var(--border); overflow:hidden; margin:6px 0 }
+.shear .scale div { height:100%; background:var(--warm) }
+@media(max-width:480px) {
+    .aero-figure, .shear { padding:10px; margin-inline:-4px }
+    .shear label { gap:6px; font-size:14px }
+    .shear button { padding-inline:6px; font-size:14px }
+}
+
+.shear .readings { font-size: 14px }
+.shear .readings span { white-space: nowrap }
+.shear .numbers { display: flex; justify-content: space-between; gap: 0 8px; flex-wrap: wrap }
+.shear .readings b { display: flex; gap: 0 8px; flex-wrap: wrap }
+.shear .scale { margin: 4px 0 8px }
+.shear, .aero-figure, .aero-figure h2 { scroll-margin-top: calc(var(--top) + 12px) }
+
 /* Keep the result in view while scrolling through the adjustable parameters. */
 #meaning .formula-switch button { font-size: 14px }
 #meaning:has(#live-example:not([hidden])) { height: min(820px, 94dvh); max-height: 94dvh }
@@ -2447,7 +2500,7 @@ body:has(dialog[open]) {
       "title": "流体、密度、压强与黏性",
       "stage": 1,
       "question": "空气如何在表面施力？",
-      "body": "\u003cp>空气看不见，为什么能托住一架飞机？关键在于空气有质量，也能向物体表面施力。把手掌想象成一块小平板，我们先研究压力怎样从板的一面传到另一面。\u003c/p>\n\u003ch2>一立方米空气有多重\u003c/h2>\n\u003cp>液体和气体都会在持续的切向力作用下不断变形，统称流体。工程上通常把空气当成连续介质。取一个远大于分子间距、又远小于桨叶的体积，里面的质量除以体积就是局部\u003cstrong>密度\u003c/strong> \u003cspan class=\"with-mark\">\u003cspan class=\"expr\" data-expr=\"ρ\" data-no=\"s01\">\u003cmath>\u003cmi data-k=\"ρ\">ρ\u003c/mi>\u003c/math>\u003c/span>。\u003c/span>\u003c/p>\n\u003cp>选取 \u003cspan class=\"expr\" data-expr=\"ρ = 1.225 kg/m³\" data-no=\"01\">\u003cmath>\u003cmi data-k=\"ρ\">ρ\u003c/mi>\u003c/math>\u003cmath>\u003cmo lspace=\"0.22em\" rspace=\"0.25em\" data-k=\"=\">=\u003c/mo>\u003cmn>1.225\u003c/mn>\u003cmspace width=\".22em\">\u003c/mspace>\u003cmtext data-k=\"kg/m³\">kg/m³\u003c/mtext>\u003c/math>\u003c/span> 作算例。边长 1 m 的立方体容纳 1.225 kg 空气，10 L 即 0.01 m³ 容纳 12.25 g。每秒若有 5 m³ 空气穿过某处，每秒通过的质量就是 6.125 kg。让这股空气改变速度就要施力。\u003c/p>\n\u003cp>气体可以压缩。对于近似理想的干空气，\u003cspan class=\"with-mark\">\u003cspan class=\"expr\" data-expr=\"p = ρ R气 T绝对\" data-no=\"02\">\u003cmath>\u003cmi data-k=\"p\">p\u003c/mi>\u003c/math>\u003cmath>\u003cmo lspace=\"0.22em\" rspace=\"0.25em\" data-k=\"=\">=\u003c/mo>\u003cmi data-k=\"ρ\">ρ\u003c/mi>\u003cmsub data-k=\"R气\">\u003cmi>R\u003c/mi>\u003cmrow>\u003cmtext>气\u003c/mtext>\u003c/mrow>\u003c/msub>\u003cmsub data-k=\"T绝对\">\u003cmi>T\u003c/mi>\u003cmrow>\u003cmtext>绝对\u003c/mtext>\u003c/mrow>\u003c/msub>\u003c/math>\u003c/span>，\u003c/span>其中 \u003cspan class=\"expr\" data-expr=\"R气 ≈ 287 J/(kg·K)\" data-no=\"03\">\u003cmath>\u003cmsub data-k=\"R气\">\u003cmi>R\u003c/mi>\u003cmrow>\u003cmtext>气\u003c/mtext>\u003c/mrow>\u003c/msub>\u003c/math>\u003cmath>\u003cmo lspace=\"0.22em\" rspace=\"0.25em\" data-k=\"≈\">≈\u003c/mo>\u003cmn>287\u003c/mn>\u003cmspace width=\".22em\">\u003c/mspace>\u003cmtext data-k=\"J/(kg·K)\">J/(kg·K)\u003c/mtext>\u003c/math>\u003c/span>，绝对温度为摄氏温度加 273.15。固定压强升温，密度会降低。把 \u003cspan class=\"expr\" data-expr=\"ρ\" data-no=\"s05\">\u003cmath>\u003cmi data-k=\"ρ\">ρ\u003c/mi>\u003c/math>\u003c/span> 看成常数是一种近似，适用于研究一段密度变化很小的流动。\u003c/p>\n\u003ch2>表面力有两个方向\u003c/h2>\n\u003cp>垂直于表面的是法向，沿表面的是切向。静止空气的\u003cstrong>压强\u003c/strong> \u003cspan class=\"expr\" data-expr=\"p\" data-no=\"s06\">\u003cmath>\u003cmi data-k=\"p\">p\u003c/mi>\u003c/math>\u003c/span> 表示单位面积上的法向压力大小。\u003cspan class=\"expr\" data-expr=\"1 Pa = 1 N/m²\" data-no=\"04\">\u003cspan data-fact=\"Pa｜帕斯卡与牛顿每平方米是同一个压强单位的两种写法。\" hidden>\u003c/span>\u003cmath>\u003cmn>1\u003c/mn>\u003cmspace width=\".22em\">\u003c/mspace>\u003cmtext data-k=\"Pa\">Pa\u003c/mtext>\u003c/math>\u003cmath>\u003cmo lspace=\"0.22em\" rspace=\"0.25em\" data-k=\"=\">=\u003c/mo>\u003cmn>1\u003c/mn>\u003cmspace width=\".22em\">\u003c/mspace>\u003cmtext data-k=\"N/m²\">N/m²\u003c/mtext>\u003c/math>\u003c/span>（帕）。对一块平板，两面的压强都在把板向内推，因此净力要取差。\u003c/p>\n\u003cpre>\u003ccode class=\"language-text\">         上表面 100 000 Pa\n            ↓  ↓  ↓\n        ━━━━━━━━━━━━━  面积 0.02 m²\n            ↑  ↑  ↑\n         下表面 100 120 Pa\n\u003c/code>\u003c/pre>\n\u003cp>两面分别受力 2000 N 和 2002.4 N，最后向上只有 2.4 N。真实桨叶是曲面，各点的压强和朝向都不同，需要把许多小面的力按方向相加。\u003c/p>\n\u003cp>沿表面的剪切力来自\u003cstrong>黏性\u003c/strong>。想象空气夹在两块平行板之间，上板滑动，下板固定。紧贴板面的空气随板运动，板间空气分层传递动量。若空气速度从下板到上板均匀增加，剪应力大小可用下式计算。\u003c/p>\n\u003cdiv class=\"formula\">\u003cdiv class=\"eq\">\u003cdiv class=\"eq-body\" data-expr=\"τ = μ动力 × 速度差/板间距\" data-no=\"05\">\u003cmath display=\"block\">\u003cmi data-k=\"01_τ\">τ\u003c/mi>\u003c/math>\u003cmath display=\"block\">\u003cmo lspace=\"0.22em\" rspace=\"0.25em\" data-k=\"=\">=\u003c/mo>\u003cmsub data-k=\"μ动力\">\u003cmi>μ\u003c/mi>\u003cmrow>\u003cmtext>动力\u003c/mtext>\u003c/mrow>\u003c/msub>\u003cmo data-k=\"×\">×\u003c/mo>\u003cmfrac>\u003cmrow>\u003cmtext data-k=\"速度差\">速度差\u003c/mtext>\u003c/mrow>\u003cmrow>\u003cmtext data-k=\"板间距\">板间距\u003c/mtext>\u003c/mrow>\u003c/mfrac>\u003c/math>\u003c/div>\u003c/div>\u003c/div>\n\u003cp>\u003cspan class=\"expr\" data-expr=\"τ\" data-no=\"s09\">\u003cmath>\u003cmi data-k=\"01_τ\">τ\u003c/mi>\u003c/math>\u003c/span> 表示剪应力，单位是 Pa。\u003cspan class=\"expr\" data-expr=\"μ动力\" data-no=\"s10\">\u003cmath>\u003cmsub data-k=\"μ动力\">\u003cmi>μ\u003c/mi>\u003cmrow>\u003cmtext>动力\u003c/mtext>\u003c/mrow>\u003c/msub>\u003c/math>\u003c/span> 表示空气的动力黏度，单位是 Pa·s。两块板的速度差保持不变时，板间距减半，剪应力就会加倍。即使空气黏度很小，贴近桨面的速度梯度也可能很大。\u003c/p>\n\u003cp>\u003cstrong>想一想\u003c/strong>　平板两面的压强同时增加 500 Pa，面积和朝向不变，净力增加多少？若下表面单独升高 50 Pa 呢？\u003c/p>\n\u003cdetails>\u003csummary>答案与理由\u003c/summary>\n\n\u003cp>同时增加时压差不变。只有下表面增加时多出 \u003cspan class=\"expr\" data-expr=\"50 × 0.02 = 1 N\" data-no=\"06\">\u003cspan data-fact=\"N｜压差 50 Pa 乘以受力面积 0.02 m²，得到增加的净力。\" hidden>\u003c/span>\u003cmath>\u003cmn>50\u003c/mn>\u003cmo data-k=\"×\">×\u003c/mo>\u003cmn>0.02\u003c/mn>\u003c/math>\u003cmath>\u003cmo lspace=\"0.22em\" rspace=\"0.25em\" data-k=\"=\">=\u003c/mo>\u003cmn>1\u003c/mn>\u003cmspace width=\".22em\">\u003c/mspace>\u003cmtext data-k=\"N\">N\u003c/mtext>\u003c/math>\u003c/span> 向上。若把平板倾斜，这 1 N 仍垂直于板，向上的分量会变小。\u003c/p>\n\u003c/details>\n"
+      "body": "\u003cp>空气看不见，为什么能托住一架飞机？关键在于空气有质量，也能向物体表面施力。把手掌想象成一块小平板，我们先研究压力怎样从板的一面传到另一面。\u003c/p>\n\u003ch2>一立方米空气有多重\u003c/h2>\n\u003cp>液体和气体都会在持续的切向力作用下不断变形，统称流体。工程上通常把空气当成连续介质。取一个远大于分子间距、又远小于桨叶的体积，里面的质量除以体积就是局部\u003cstrong>密度\u003c/strong> \u003cspan class=\"with-mark\">\u003cspan class=\"expr\" data-expr=\"ρ\" data-no=\"s01\">\u003cmath>\u003cmi data-k=\"ρ\">ρ\u003c/mi>\u003c/math>\u003c/span>。\u003c/span>\u003c/p>\n\u003cp>选取 \u003cspan class=\"expr\" data-expr=\"ρ = 1.225 kg/m³\" data-no=\"01\">\u003cmath>\u003cmi data-k=\"ρ\">ρ\u003c/mi>\u003c/math>\u003cmath>\u003cmo lspace=\"0.22em\" rspace=\"0.25em\" data-k=\"=\">=\u003c/mo>\u003cmn>1.225\u003c/mn>\u003cmspace width=\".22em\">\u003c/mspace>\u003cmtext data-k=\"kg/m³\">kg/m³\u003c/mtext>\u003c/math>\u003c/span> 作算例。边长 1 m 的立方体容纳 1.225 kg 空气，10 L 即 0.01 m³ 容纳 12.25 g。每秒若有 5 m³ 空气穿过某处，每秒通过的质量就是 6.125 kg。让这股空气改变速度就要施力。\u003c/p>\n\u003cp>气体可以压缩。对于近似理想的干空气，\u003cspan class=\"with-mark\">\u003cspan class=\"expr\" data-expr=\"p = ρ R气 T绝对\" data-no=\"02\">\u003cmath>\u003cmi data-k=\"p\">p\u003c/mi>\u003c/math>\u003cmath>\u003cmo lspace=\"0.22em\" rspace=\"0.25em\" data-k=\"=\">=\u003c/mo>\u003cmi data-k=\"ρ\">ρ\u003c/mi>\u003cmsub data-k=\"R气\">\u003cmi>R\u003c/mi>\u003cmrow>\u003cmtext>气\u003c/mtext>\u003c/mrow>\u003c/msub>\u003cmsub data-k=\"T绝对\">\u003cmi>T\u003c/mi>\u003cmrow>\u003cmtext>绝对\u003c/mtext>\u003c/mrow>\u003c/msub>\u003c/math>\u003c/span>，\u003c/span>其中 \u003cspan class=\"expr\" data-expr=\"R气 ≈ 287 J/(kg·K)\" data-no=\"03\">\u003cmath>\u003cmsub data-k=\"R气\">\u003cmi>R\u003c/mi>\u003cmrow>\u003cmtext>气\u003c/mtext>\u003c/mrow>\u003c/msub>\u003c/math>\u003cmath>\u003cmo lspace=\"0.22em\" rspace=\"0.25em\" data-k=\"≈\">≈\u003c/mo>\u003cmn>287\u003c/mn>\u003cmspace width=\".22em\">\u003c/mspace>\u003cmtext data-k=\"J/(kg·K)\">J/(kg·K)\u003c/mtext>\u003c/math>\u003c/span>，绝对温度为摄氏温度加 273.15。固定压强升温，密度会降低。把 \u003cspan class=\"expr\" data-expr=\"ρ\" data-no=\"s05\">\u003cmath>\u003cmi data-k=\"ρ\">ρ\u003c/mi>\u003c/math>\u003c/span> 看成常数是一种近似，适用于研究一段密度变化很小的流动。\u003c/p>\n\u003ch2>表面力有两个方向\u003c/h2>\n\u003cp>垂直于表面的是法向，沿表面的是切向。静止空气的\u003cstrong>压强\u003c/strong> \u003cspan class=\"expr\" data-expr=\"p\" data-no=\"s06\">\u003cmath>\u003cmi data-k=\"p\">p\u003c/mi>\u003c/math>\u003c/span> 表示单位面积上的法向压力大小。\u003cspan class=\"expr\" data-expr=\"1 Pa = 1 N/m²\" data-no=\"04\">\u003cspan data-fact=\"Pa｜帕斯卡与牛顿每平方米是同一个压强单位的两种写法。\" hidden>\u003c/span>\u003cmath>\u003cmn>1\u003c/mn>\u003cmspace width=\".22em\">\u003c/mspace>\u003cmtext data-k=\"Pa\">Pa\u003c/mtext>\u003c/math>\u003cmath>\u003cmo lspace=\"0.22em\" rspace=\"0.25em\" data-k=\"=\">=\u003c/mo>\u003cmn>1\u003c/mn>\u003cmspace width=\".22em\">\u003c/mspace>\u003cmtext data-k=\"N/m²\">N/m²\u003c/mtext>\u003c/math>\u003c/span>（帕）。对一块平板，两面的压强都在把板向内推，因此净力要取差。\u003c/p>\n\u003cfigure class=\"aero-figure\">\u003cstrong>一块板，两面的压力方向相反\u003c/strong>\n\u003csvg role=\"img\" aria-label=\"上表面受力向下 2000 牛，下表面受力向上 2002.4 牛\" viewBox=\"0 0 336 172\">\n\u003cg text-anchor=\"middle\" fill=\"var(--ink)\">\n\u003ctext x=\"168\" y=\"21\">上表面　100 000 Pa\u003c/text>\n\u003crect x=\"35\" y=\"73\" width=\"266\" height=\"26\" rx=\"5\" fill=\"var(--ink)\"/>\n\u003ctext x=\"168\" y=\"91\" fill=\"var(--sheet)\">平板面积　0.02 m²\u003c/text>\n\u003ctext x=\"168\" y=\"162\">下表面　100 120 Pa\u003c/text>\n\u003c/g>\n\u003cpath d=\"M90 33v31m-6-7 6 7 6-7M168 33v31m-6-7 6 7 6-7M246 33v31m-6-7 6 7 6-7\" stroke=\"var(--flow)\" stroke-width=\"3\" fill=\"none\"/>\n\u003cpath d=\"M90 139v-31m-6 7 6-7 6 7M168 139v-31m-6 7 6-7 6 7M246 139v-31m-6 7 6-7 6 7\" stroke=\"var(--warm)\" stroke-width=\"3\" fill=\"none\"/>\n\u003c/svg>\u003cfigcaption>蓝箭头向下压，橙箭头向上推。这里只画方向，两边的压力大小非常接近。\u003c/figcaption>\u003c/figure>\n\n\u003cp>两面分别受力 2000 N 和 2002.4 N，最后向上只有 2.4 N。真实桨叶是曲面，各点的压强和朝向都不同，需要把许多小面的力按方向相加。\u003c/p>\n\u003ch2>为什么要换成两块板？\u003c/h2>\n\u003cp>刚才只有\u003cstrong>一块板\u003c/strong>，我们比较上下两面的空气怎样垂直推它。现在换个问题：手掌沿桌面平移时，附近的空气会不会也被带着走？要单独研究这种沿表面的拖拽，就换一套实验装置。\u003c/p>\n\u003cp>从侧面看两片很宽的平行玻璃板，把下板固定，让上板向右匀速滑动，中间留一条充满空气的细缝。两板相对的内表面之间，沿垂直方向量出的距离就是\u003cstrong>板间距\u003c/strong>。它与玻璃的厚度、上板向右滑了多远都无关。\u003c/p>\n\u003cp>为什么多放一块板？紧贴固体的空气跟着表面一起运动，这叫\u003cstrong>无滑移\u003c/strong>。只用一块板，我们只知道一侧的速度。加了下板，就能把底层空气的速度固定为零，同时让顶层以指定的速度运动。两端的速度和它们之间的距离，现在都由我们控制。\u003c/p>\n\u003cp>看图时先盯住左边的示踪点，比较不同高度的气层走得多快。右边把速度画成箭头，箭头越长就越快。橙色横条越长，表示每平方米板面受到的拖拽越强。滑杆用微帕秒（μPa·s）表示动力黏度，1 微帕秒等于百万分之一帕秒。\u003c/p>\n\u003cdiv class=\"shear\" role=\"group\" aria-label=\"双板剪切与桨叶边界层对照实验\">\u003c/div>\n\u003ch3>沿着箭头读出剪应力\u003c/h3>\n\u003cp>先选“双板实验”，点“复位”。想象从上往下依次给空气染色。最靠上板的空气被带着向右走，快的一层通过\u003cstrong>黏性\u003c/strong>把向右的动量传给慢的一层，慢的一层也会拖住快的一层。于是空气向左拖上板、向右拉下板。要让上板匀速滑动，你得持续向右用力。\u003c/p>\n\u003cp>等流动稳定，假定空气分层平顺地流动、黏度均匀、沿板没有额外的压强差，并且远离两端。在这些条件下，每层传递的切向力相同，等厚的气层之间速度差也相同。这种流动叫\u003cstrong>平面库埃特流\u003c/strong>。上板为 2 m/s 时，半高处就是 1 m/s，箭头尖连成一条直线。图中每次调节都展示新条件下的稳态。\u003c/p>\n\u003cp>同样的速度差，挤在越窄的间隙里，每米高度上的速度变化就越大。这个变化率叫\u003cstrong>速度梯度\u003c/strong>。对空气这样的牛顿流体，剪应力大小等于动力黏度乘速度梯度的大小。这里可以直接用两端的数值相减来算。\u003c/p>\n\u003cdiv class=\"formula\">\u003cdiv class=\"eq\">\u003cdiv class=\"eq-body\" data-expr=\"τ = μ动力 × 速度差/板间距\" data-no=\"05\">\u003cmath display=\"block\">\u003cmi data-k=\"01_τ\">τ\u003c/mi>\u003c/math>\u003cmath display=\"block\">\u003cmo lspace=\"0.22em\" rspace=\"0.25em\" data-k=\"=\">=\u003c/mo>\u003cmsub data-k=\"μ动力\">\u003cmi>μ\u003c/mi>\u003cmrow>\u003cmtext>动力\u003c/mtext>\u003c/mrow>\u003c/msub>\u003cmo data-k=\"×\">×\u003c/mo>\u003cmfrac>\u003cmrow>\u003cmtext data-k=\"速度差\">速度差\u003c/mtext>\u003c/mrow>\u003cmrow>\u003cmtext data-k=\"板间距\">板间距\u003c/mtext>\u003c/mrow>\u003c/mfrac>\u003c/math>\u003c/div>\u003c/div>\u003c/div>\n\u003cp>\u003cspan class=\"expr\" data-expr=\"τ\" data-no=\"s09\">\u003cmath>\u003cmi data-k=\"01_τ\">τ\u003c/mi>\u003c/math>\u003c/span> 表示剪应力，单位是 Pa。\u003cspan class=\"expr\" data-expr=\"μ动力\" data-no=\"s10\">\u003cmath>\u003cmsub data-k=\"μ动力\">\u003cmi>μ\u003c/mi>\u003cmrow>\u003cmtext>动力\u003c/mtext>\u003c/mrow>\u003c/msub>\u003c/math>\u003c/span> 表示空气的动力黏度，单位是 Pa·s。两块板的速度差保持不变时，板间距减半，剪应力就会加倍。即使空气黏度很小，贴近桨面的速度梯度也可能很大。\u003c/p>\n\u003cp>\u003cstrong>试三次，每次只改一项。\u003c/strong>初始间距 1 mm 就是 0.001 m。速度差 2 m/s 除以它，得到每秒 2000 的速度梯度。空气的动力黏度取 0.000018 Pa·s，得到剪应力 0.036 Pa。点“间距减半”，剪应力变为 0.072 Pa。复位后把动力黏度从 18 调到 36 μPa·s，剪应力也会加倍，但速度箭头不变。最后把上板速度调到零，观察拖拽是否消失。\u003c/p>\n\u003ch3>桨叶外面哪来第二块板？\u003c/h3>\n\u003cp>切换到“桨叶近壁”，把自己想成站在桨叶上的观察者。把一小块桨面放大，它就像图里的固定下板。外面没有另一块板，只有沿桨面掠过的气流。从贴壁静止到逐渐接近外流速度的这一薄层，叫\u003cstrong>边界层\u003c/strong>。\u003c/p>\n\u003cp>看右边连起箭头尖的曲线。贴壁处速度变化比外侧更急，整层的平均变化率已经不能代表壁面。想象拿一把直尺贴住曲线的起点，沿橙色虚线看，紧挨壁面往上走一小步，速度增加了多少？这才是计算壁面摩擦要用的局部变化率。图里选用一条示意抛物线，便于和双板实验对照，真实曲线还会随位置和来流改变。到\u003ca href=\"#08\">第 08 课\u003c/a>再看近壁空气为什么会倒着流。\u003c/p>\n\u003cp>\u003cstrong>想一想\u003c/strong>　平板两面的压强同时增加 500 Pa，面积和朝向不变，净力增加多少？若下表面单独升高 50 Pa 呢？\u003c/p>\n\u003cdetails>\u003csummary>答案与理由\u003c/summary>\n\n\u003cp>同时增加时压差不变。只有下表面增加时多出 \u003cspan class=\"expr\" data-expr=\"50 × 0.02 = 1 N\" data-no=\"06\">\u003cspan data-fact=\"N｜压差 50 Pa 乘以受力面积 0.02 m²，得到增加的净力。\" hidden>\u003c/span>\u003cmath>\u003cmn>50\u003c/mn>\u003cmo data-k=\"×\">×\u003c/mo>\u003cmn>0.02\u003c/mn>\u003c/math>\u003cmath>\u003cmo lspace=\"0.22em\" rspace=\"0.25em\" data-k=\"=\">=\u003c/mo>\u003cmn>1\u003c/mn>\u003cmspace width=\".22em\">\u003c/mspace>\u003cmtext data-k=\"N\">N\u003c/mtext>\u003c/math>\u003c/span> 向上。若把平板倾斜，这 1 N 仍垂直于板，向上的分量会变小。\u003c/p>\n\u003c/details>\n"
     },
     {
       "id": "02",
@@ -3836,7 +3889,8 @@ body:has(dialog[open]) {
       <button class="primary play"></button><button class="reset">↺ 回到算例</button>
       <div class="presets" role="group" aria-label="快速对照">对照 ${presets[id].map((n) => `<button data-value="${n}">${n}</button>`).join("")}</div>
       ${
-          lab ? `<a href="#lab/${lab}">实验数据 →</a>`
+          id === "01" ? `<a href="#01/shear">双板实验 ↓</a>`
+          : lab ? `<a href="#lab/${lab}">实验数据 →</a>`
           : id === "14" ? '<a href="#section">叶素细节 →</a>'
           : ""
       }
@@ -5966,6 +6020,351 @@ function bindEquations(root, route, requested) {
 }
 
 
+
+// Simple, scale-independent teaching diagrams. Use text labels in addition to colour.
+const mountShear = (() => {
+    const ink="var(--ink)", sea="var(--strong)", blue="var(--flow)", hot="var(--warm)",
+        dim="var(--muted)", pale="var(--hint)", paper="var(--sheet)";
+    const txt = (x,y,t,c=ink,size=15) => `<text x="${x}" y="${y}" fill="${c}" text-anchor="middle" font-size="${size}">${t}</text>`;
+    const path = (d,c=dim,w=2,fill="none",dash="") =>
+        `<path d="${d}" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${dash || "none"}"/>`;
+    const line = (x,y,X,Y,c=dim,w=2,dash="") => path(`M${x} ${y}L${X} ${Y}`,c,w,"none",dash);
+    const dot = (x,y,c=sea,r=4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+    const box = (x,y,w,h,c=pale,r=6) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+    function arrow(x,y,X,Y,c=sea,w=2.7) {
+        const l=Math.hypot(X-x,Y-y);
+        if (l<1) return dot(x,y,c,2);
+        const head=Math.min(8,l*.42), angle=Math.atan2(Y-y,X-x)*180/Math.PI;
+        return `<g transform="translate(${x} ${y}) rotate(${angle})">`+
+            line(0,0,l-head*.7,0,c,w)+path(`M${l} 0l-${head} -${head*.53}v${head*1.06}Z`,c,1,c)+"</g>";
+    }
+    const many = (n,fn) => Array.from({length:n},(_,i)=>fn(i)).join("");
+    function mount(root) {
+        root.innerHTML=`<div class="modes" role="group" aria-label="选择流动模型">
+            <button aria-pressed="true">双板实验</button><button aria-pressed="false">桨叶近壁</button></div>
+            <svg viewBox="0 0 336 246" role="img"></svg>
+            <div class="tip"></div>
+            <div class="readings" aria-live="polite"></div>
+            <label><span>上板速度</span><input type="range" min="0" max="4" value="2" step="0.1"><output></output></label>
+            <label><span>板间距</span><input type="range" min="0.5" max="1.5" value="1" step="0.05"><output></output></label>
+            <label><span>动力黏度</span><input type="range" min="5" max="40" value="18" step="1"><output></output></label>
+            <div class="buttons"><button>暂停流动</button><button>间距减半</button><button>复位</button></div>
+            <div class="tips"></div>`;
+        const get=s=>root.querySelector(s), svg=get("svg"), [speed,gap,mu]=root.querySelectorAll("input"),
+            [plates,blade,pause,half,reset]=root.querySelectorAll("button");
+        let wing=false, running=!matchMedia("(prefers-reduced-motion: reduce)").matches,
+            visible=false, frame=0, prev=0, bands=[], drag;
+        const fmt=n=>Number(n.toFixed(6));
+        function tick(now) {
+            const dt=Math.min(.05,(now-prev)/1000);
+            prev=now;
+            for (const b of bands) {
+                b.x=(b.x+dt*b.rate)%b.period;
+                b.node.setAttribute("transform",`translate(${b.x} 0)`);
+            }
+            frame=requestAnimationFrame(tick);
+        }
+        function motion() {
+            cancelAnimationFrame(frame);
+            pause.textContent=running ? "暂停流动" : "播放流动";
+            if (visible && running && +speed.value) {
+                prev=performance.now();
+                frame=requestAnimationFrame(tick);
+            }
+        }
+        function draw() {
+            const u=+speed.value,h=+gap.value,m=+mu.value;
+            const height=96*h, floor=198, top=floor-height, x=210, scale=26;
+            // t is distance from wall / thickness. The illustrative profile 2t−t²
+            // has twice the mean slope at the wall and zero slope at its outer edge.
+            const v=t=>u*(wing?t*(2-t):t), slope=(wing?2:1)*u*1000/h, stress=m*slope/1e6;
+            for (const [input,name,unit] of [[speed,wing?"外流速度":"上板速度","m/s"],
+                [gap,wing?"示意层厚":"板间距","mm"],[mu,"动力黏度","μPa·s"]]) {
+                input.previousElementSibling.textContent=name;
+                input.nextElementSibling.value=input.value+" "+unit;
+                input.setAttribute("aria-valuetext",input.value+" "+unit);
+            }
+            plates.setAttribute("aria-pressed",!wing);
+            blade.setAttribute("aria-pressed",wing);
+            half.textContent=h===1 ? (wing?"层厚减半":"间距减半") : (h<1?"恢复 1 mm":"设为 0.5 mm");
+            const graphic=txt(120,20,"气层运动",sea)+txt(261,20,"速度分布",blue)+
+                (top>=90 && !wing && u ? arrow(162-25*u,top-45,162,top-45,sea)+
+                    txt(226,top-40,"上板运动",sea) : "")+
+                (top>=115 && !wing && u ? arrow(162,top-72,162-100*Math.sqrt(stress/.32),top-72,hot)+
+                    txt(240,top-67,"空气拖住上板",hot) : "")+
+                box(57,top,266,height,pale,0)+line(32,top,32,floor,dim,1.5)+
+                line(24,top,49,top)+line(24,floor,49,floor)+
+                box(1,top+height/2-13,57,26,paper)+txt(29,top+height/2+5,h+" mm",ink,String(h).length>4?12:14)+
+                (wing ? line(57,top,323,top,blue,2,"5 5")+txt(185,top-10,"外流  →  "+u+" m/s",blue):
+                    box(57,top-24,266,24,sea,4)+txt(190,top-7,"上板  ·  "+u+" m/s   "+(u?"→":""),paper))+
+                (wing ? path("M57 211Q94 198 152 198H239L323 214Q108 235 57 211Z",sea,2,pale):
+                    box(57,floor,266,21,ink,3))+
+                txt(190,214,wing?"局部桨面 · 0 m/s":"固定下板 · 0 m/s",wing?ink:paper,14)+
+                txt(116,238,wing?"贴壁静止":"空气示踪点",sea,14)+txt(258,238,"箭长代表速度",blue,14);
+            let arrows=line(x,top,x,floor,dim,1.3,"3 4"), particles="";
+            const rows=h<.8?4:6;
+            for(let i=0;i<=rows;i++){
+                const t=i/rows, y=floor-t*height;
+                arrows+=arrow(x,y,x+scale*v(t),y,blue,2);
+                if(i>0 && i<rows) particles+=`<g data-rate="${v(t)}">${many(7,j=>dot(36+j*24+i%2*10,y,sea,2.8))}</g>`;
+            }
+            arrows+=path(`M${x} ${floor}`+(wing?`Q${x+scale*u} ${floor-height/2} `:"L")+`${x+scale*u} ${top}`,blue,2.2);
+            if (wing && u) arrows+=line(x,floor,x+scale*u,floor-height/2,hot,2.5,"4 4");
+            if (wing && top>=100) {
+                arrows+=path("M83 58Q83 18 264 57Q88 83 83 58Z",sea,1.5,pale)+
+                    line(145,39,171,41,hot,4);
+            }
+            const stripe=wing?"":`<g data-rate="${u}">${many(19,j=>line(36+16*j,top-3,42+16*j,top-3,paper,1.8))}</g>`;
+            svg.innerHTML=graphic+arrows+
+                `<defs><clipPath id="sh-gap">${box(61,top,122,height,pale,0)}</clipPath>
+                <clipPath id="sh-plate">${box(60,top-24,260,24,pale,0)}</clipPath></defs>
+                <g clip-path="url(#sh-gap)">${particles}</g><g clip-path="url(#sh-plate)">${stripe}</g>`+
+                (wing?"":`<rect class="handle" x="52" y="${top-37}" width="277" height="50" fill="transparent"/>`);
+            svg.setAttribute("aria-label",`${wing?"桨叶边界层":"两块平行板之间的空气"}，厚 ${h} 毫米。贴壁速度为零，半高处 ${fmt(v(.5))} 米每秒，顶端 ${u} 米每秒。`);
+            bands=Array.from(svg.querySelectorAll("[data-rate]"),(node,i)=>({
+                node, x:bands[i]?.x||0, rate:32*Number(node.dataset.rate), period:i===rows-1?16:24
+            }));
+            get(".tip").textContent=wing && !u?"没有外流，速度曲线与竖轴重合。":wing?"蓝线是示意速度分布，橙色虚线是贴壁切线。":"左右拖动上板调速。左侧竖线量两板间距。";
+            const gradient=+slope.toFixed(2);
+            const op=Math.abs(fmt(stress)-m*gradient/1e6)<1e-12 ? "=" : "≈";
+            get(".readings").innerHTML=`<div class="numbers"><span>半高速度 ${fmt(v(.5))} m/s</span><span>${wing?"壁面":""}梯度 ${gradient} s⁻¹</span></div>
+                <b>${wing?"壁面剪应力":"剪应力"} <span>${fmt(stress)} Pa</span></b>
+                <div class="scale" aria-hidden="true"><div style="width:${stress/.64*100}%"></div></div>
+                <div>${wing?"示意壁面梯度":"速度梯度"} = ${wing?"2 × ":""}${u} ÷ ${fmt(h/1000)} ${gradient===slope?"=":"≈"} <span>${gradient} s⁻¹</span></div>
+                <div>剪应力 = ${fmt(m/1e6)} × ${gradient} <span>${op} ${fmt(stress)} Pa</span></div>`;
+            get(".tips").textContent=!u?"两端都静止，没有速度差，也就没有黏性剪切。":
+                wing?"放大桨面附近的气流。这条示意曲线的壁面梯度是全层平均值的 2 倍。改变厚度只做对照，不预测真实桨叶的摩擦。":
+                "试试只增加黏度。两板的速度已固定，箭头不变，但要维持这个速度差就得更用力。";
+            motion();
+        }
+        root.oninput=draw;
+        plates.onclick=()=>{wing=false;draw()};
+        blade.onclick=()=>{wing=true;draw()};
+        pause.onclick=()=>{running=!running;motion()};
+        half.onclick=()=>{gap.value=+gap.value<1 ? 1 : .5;draw()};
+        reset.onclick=()=>{speed.value=2;gap.value=1;mu.value=18;wing=false;draw()};
+        svg.onpointerdown=e=>{
+            if (!e.target.matches(".handle") || !e.isPrimary) return;
+            svg.setPointerCapture(e.pointerId);
+            drag={id:e.pointerId,x:e.clientX,u:+speed.value};
+        };
+        svg.onpointermove=e=>{
+            if (drag?.id!==e.pointerId) return;
+            speed.value=drag.u+(e.clientX-drag.x)*6/svg.getBoundingClientRect().width;
+            draw();
+        };
+        svg.onlostpointercapture=()=>{drag=null};
+        const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting; motion()});
+        observer.observe(root);
+        draw();
+        return ()=>{observer.disconnect();cancelAnimationFrame(frame)};
+    }
+
+
+    // Insert each figure at the relevant change of viewpoint, before search indexing.
+    function illustrate(id,heading,title,svg,caption,height=156) {
+        const lesson=pages.find(p=>p.id===id);
+        const anchor="<h2>"+heading+"</h2>";
+        const diagram=`<figure class="aero-figure"><strong>${title}</strong>
+            <svg role="img" aria-label="${title}" viewBox="0 0 336 ${height}">${svg}</svg>
+            <figcaption>${caption}</figcaption></figure>`;
+        lesson.body=lesson.body.replace(anchor,anchor+diagram);
+    }
+    const guide=(x,y,X,Y)=>line(x,y,X,Y,dim,1.4,"4 4");
+    const pair=(a,b)=>txt(83,20,a,sea)+txt(253,20,b,blue)+guide(168,12,168,142);
+    const node=(x,y,t,c=sea,w=92)=>box(x-w/2,y-18,w,36,paper,9)+txt(x,y+5,t,c);
+    const ring=(x,y,r,c=sea,w=2)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
+    const disc=(x,y,w=62)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="10" fill="${pale}" stroke="${sea}" stroke-width="2"/>`;
+    illustrate("start","5　不会微积分也能读懂的记号","从速度图上读出走过的路",
+        many(4,i=>box(56+54*i,120-20*(i+1),54,20*(i+1),pale,0)+path(`M${56+54*i} 120v-${20*(i+1)}h54v${20*(i+1)}`,sea,1.6))+
+        arrow(56,120,56,9,ink,2)+arrow(56,120,313,120,ink,2)+line(56,120,272,40,hot,3)+
+        txt(26,26,"速度")+txt(292,144,"时间")+txt(136,37,"斜率看加速",hot)+txt(191,104,"小块相加",sea),
+        "横轴是时间，纵轴是速度。橙线越陡，速度变得越快。再看每个小块，宽是一小段时间，高是这段末尾的速度，相乘就是这段路程的估计。把时间切得更细，方块上沿就更贴近橙线。");
+    illustrate("02","在空间放一张速度地图","站在管外读数，跟着空气看加速",
+        path("M12 23C172 23 148 53 324 53M12 127C172 127 148 97 324 97",dim,3)+
+        many(3,i=>path(`M14 ${45+30*i}C166 ${45+30*i} 164 ${62+13*i} 324 ${62+13*i}`,blue,1.4))+
+        dot(57,75,hot,6)+arrow(65,75,96,75,hot)+dot(217,75,hot,6)+arrow(225,75,294,75,hot)+
+        txt(64,148,"上游 · 慢",hot)+txt(258,131,"下游 · 快",hot),
+        "这里先看定常、近似不可压的气流。蓝线勾出流向，橙点是两支固定探头。两支表的读数各自不变，但同一小团空气从左到右依次经过它们，速度会增大。");
+    illustrate("03","第一本账　质量","只跟踪一秒内穿过入口的空气",
+        box(57,31,158,80,pale,0)+guide(57,31,215,31)+line(57,31,57,111)+line(215,31,215,111)+
+        many(3,i=>arrow(85+51*i,46,85+51*i,102,blue))+line(57,111,215,111,sea,5)+
+        txt(135,20,"一秒前的位置")+txt(136,139,"入口 0.50 m²",sea)+line(235,31,235,111)+
+        line(229,31,241,31)+line(229,111,241,111)+txt(273,77,"4 m"),
+        "把视线从整台风扇移到上游入口。这里假定入口附近气流均匀向下。把绿色开口沿上游方向拉出 4 m，就圈出一秒内要通过的 2 m³ 空气。乘上密度，体积才变成质量。");
+    illustrate("04","用两个测点验算","同一股气流，两种开孔方向",
+        line(12,42,166,42,ink,3)+path("M166 42V19M182 19V42H325",ink,3)+
+        txt(89,25,"侧壁小孔 · 静压",sea)+many(3,i=>arrow(22,66+i*26,139,66+i*26,blue))+
+        path("M174 82H280V140M174 100H262V140",ink,3)+line(174,82,174,100,hot,3)+
+        dot(180,91,hot)+txt(169,144,"迎风管口 · 总压",hot),
+        "先不沿风道换位置，只把两个孔放在同一测量截面附近。贴平侧壁的孔读静压，迎风管口让正前方的空气减速到静止。忽略损失时，两者之差就告诉你动压有多大。");
+    illustrate("05","用一个小旋翼估算","缩小桨叶时，先说清哪个量不变",
+        pair("原尺寸","半尺寸")+many(2,i=>{
+            const x=i?253:83,r=i?34:68;
+            return box(x-r,81-10/(1+i),r*2,20/(1+i),sea,3)+dot(x,81,paper,4)+
+                arrow(x+r,76,x+r,35,hot)+txt(x,48,"同速",hot)+txt(x,131,i?"弦长减半":"原弦长");
+        }),
+        "俯视两副几何相似的旋翼，橙箭头是桨尖的切向速度。小桨每圈走的路短，要转得更快才能让箭头等长。空气条件也相同时，桨尖马赫数不变，按当地弦长算的雷诺数却减半。");
+    illustrate("06","怎样把不同大小的机翼放在同一张图上","先圈出计算升力用的面积",
+        box(19,50,282,57,paper,0)+path("M19 50H301V107H19Z",dim)+box(187,50,36,57,pale,0)+
+        path("M187 50H223V107H187Z",sea,2.5)+line(187,37,223,37,sea)+guide(187,32,187,49)+guide(223,32,223,49)+
+        txt(205,24,"小段宽度",sea)+txt(94,84,"整片桨叶")+line(313,50,313,107)+line(307,50,319,50)+line(307,107,319,107)+
+        txt(281,132,"弦长")+txt(191,132,"叶素",sea)+guide(205,109,205,117),
+        "把截面图换成从上往下看的平面图。桨根在左、桨尖在右。若只算绿色窄条的受力，参考面积就用这条的宽度乘弦长。算整片桨叶时，才把各条的力加起来。");
+    illustrate("07","环量和涡量分别在量什么","同样绕一圈，为什么有时恰好抵消？",
+        pair("均匀直流","绕中心旋转")+
+        many(2,i=>{const x=83+170*i;return guide(x-50,49,x+50,49)+guide(x-50,124,x+50,124)+
+            arrow(x+50,49,x+50,124,dim,2)+arrow(x-50,124,x-50,49,dim,2)+
+            arrow(x-32,49,x+32,49,blue)+arrow(x+(i?32:-32),124,x+(i?-32:32),124,i?blue:hot)})+
+        txt(83,92,"顺时针")+txt(253,92,"顺时针"),
+        "灰箭头指示绕行方向。沿框顺时针走，比较上下两边代表风速的蓝、橙箭头。左图上边顺风、下边逆风，贡献抵消。右图上下都顺风，两侧也顺着走。环量要绕完整圈。想看局部旋转，再把观察范围缩到一点附近。");
+    illustrate("08","为什么会分离","看贴壁第一排箭头如何掉头",
+        many(3,i=>{
+            const x=9+i*111;
+            return txt(x+48,21,["附着","临界","回流"][i],i===2?hot:sea)+line(x,128,x+96,128,ink,3)+
+                many(5,j=>arrow(x+26,111-17*j,x+26+[[24,42,53,60,64],[3,12,29,50,64],[-20,-9,12,42,64]][i][j],111-17*j,i===2&&j<2?hot:blue,2.4))+
+                guide(x+26,42,x+26,128);
+        }),
+        "回想第 01 课的桨面。图中三处的壁面速度都为零，外流都向右。沿翼面往后看，近壁气流先减慢，分离点的壁面剪应力降到零，再往后才可能出现向左的回流。");
+    illustrate("09","为什么升力会带来阻力","把局部升力沿飞行方向拆开",
+        arrow(148,122,310,122,dim,2)+arrow(148,122,258,78,blue)+arrow(148,122,108,22,sea,3.5)+
+        guide(148,122,148,22)+arrow(148,22,108,22,hot)+
+        txt(55,25,"后向分量",hot)+txt(67,80,"局部升力",sea)+txt(253,60,"局部运动",blue)+txt(268,145,"飞行方向"),
+        "从侧面看，飞机向右飞，空气又在下洗，所以机翼相对当地空气的运动略向右上。把蓝箭头转过直角就得到升力方向。绿色箭头因此向后倾，橙色投影就是诱导阻力。图中放大了倾角。");
+
+
+    illustrate("10","桨叶能怎样运动","先固定桨根，再看哪一部分在动",
+        many(3,i=>{
+            const x=10+111*i;
+            return txt(x+48,22,["沿长轴看","从侧面看","从上往下看"][i])+
+                guide(x+7,88,x+94,88)+
+                (i===0?path("M19 104Q9 88 99 67Q51 101 19 104Z",sea,2,pale)+dot(x+46,86,sea):
+                    line(x+7,88,x+90,55,sea,6)+dot(x+7,88,ink,6))+
+                arrow(x+87,85,x+87,i?62:72,hot,2)+txt(x+48,134,["变距 · 扭","挥舞 · 抬","摆振 · 前后摆"][i],sea,14);
+        }),
+        "先扣掉整副旋翼绕主轴的转动。左图看截面怎样扭，中图看桨尖离开原来的旋转平面，右图看它在平面内超前或落后。后两幅看着相似，观察方向却差了一个直角。");
+    illustrate("11","用重量估算下洗","穿盘时，速度和静压谁会跳变？",
+        pair("向下速度","静压相对远处的变化")+
+        many(2,i=>guide(18+168*i,82,150+168*i,82)+arrow(24+168*i,39,24+168*i,143,dim,1.5))+
+        path("M38 36Q50 64 85 82T144 140",sea,3)+guide(247,33,247,142)+
+        path("M247 34Q246 65 213 82M309 82Q286 125 247 140",blue,3)+arrow(213,82,309,82,hot)+
+        txt(107,53,"连续",sea)+txt(277,64,"跃升",hot)+txt(74,110,"盘面"),
+        "两幅都从上往下读，虚线横穿盘面，曲线越靠右表示数值越大。速度连续，静压却在盘面突然升高。轴在这里输入了功，所以要把伯努利关系分到盘前、盘后两段使用。");
+    illustrate("12","下降时要重新检查流向","换到随桨盘一起运动的视角",
+        pair("稳定爬升","下降中的一种可能")+
+        many(2,i=>disc(84+168*i,81,57))+
+        many(3,i=>arrow(51+i*33,40,51+i*33,133,sea))+
+        arrow(251,46,251,128,blue)+arrow(201,136,201,53,hot)+arrow(301,136,301,53,hot)+
+        path("M201 54Q204 30 229 55M301 54Q296 30 273 55",hot,2),
+        "先把桨盘画成不动。爬升时，远处空气相对桨盘向下。下降时，远处空气可能向上迎来，部分盘面却仍把空气往下推。两股气流相遇就可能回卷，这时不能把整盘当成一根单向流管。");
+    illustrate("13","把速度沿桨盘分解","水平飞行也能有法向速度",
+        line(25,130,295,40,dim,5)+arrow(91,108,271,108,ink)+arrow(91,108,253,54,sea)+
+        arrow(253,54,271,108,hot)+txt(163,56,"盘内分量",sea)+txt(300,83,"法向",hot)+
+        txt(200,137,"水平空速")+txt(60,95,"桨盘"),
+        "先忽略诱导流，只画飞机相对空气的速度。把水平箭头的终点垂直投到倾斜的桨盘上，沿盘走绿色这一段，再沿法线走橙色这一段，正好到达原终点。若取向上为正，图中法向分量为负。");
+    illustrate("14","为什么外段很重要","同样大小的力，在桨尖更难抵住",
+        box(27,67,280,23,pale,3)+line(27,78,307,78,sea,3)+dot(33,78,ink,7)+
+        arrow(111,77,111,26,hot)+arrow(280,77,280,26,hot)+txt(196,26,"相同切向力",hot)+
+        guide(33,91,33,142)+guide(111,91,111,114)+guide(280,91,280,142)+
+        line(33,109,111,109)+line(33,137,280,137)+txt(154,114,"短力臂")+txt(307,142,"长臂"),
+        "俯视桨盘，黑点是主轴。先只比较力臂。两支橙箭头都是盘内切向力。力一样大时，作用点离轴越远，转矩就越大。再放开“力相同”的假设，外段的切向速率通常还更高，动压也随之增大。");
+    illustrate("15","为什么要让桨尖的安装角更小","把一片扭转的桨切成三个截面",
+        many(3,i=>{
+            const x=9+111*i,a=[24,14,8][i]*Math.PI/180;
+            return guide(x,90,x+96,90)+line(x+5,90,x+5+87*Math.cos(a),90-87*Math.sin(a),sea,4)+
+                txt(x+47,125,["靠近桨根","中段","靠近桨尖"][i]);
+        })+txt(168,25,"沿半径向外，弦线逐渐放平  →",sea),
+        "把三处弦线放在相同的旋转平面上比较。若轴向来流相同，桨尖切向速度更大，来流角更小。为了避免外段攻角过大，可以主动减小外段的安装角。图示只表达变化趋势。");
+    illustrate("16","一条涡怎样影响另一片桨","把螺旋尾迹横切一刀",
+        ring(109,78,23,dim,1.6)+ring(109,78,54,dim,1.6)+dot(109,78,sea,7)+
+        arrow(132,78,132,26,hot)+arrow(163,78,163,52,blue)+txt(47,146,"涡核")+guide(59,129,105,84)+
+        txt(241,51,"离涡核近 · 快",hot)+txt(241,91,"距离加倍",blue)+txt(241,115,"速率减半",blue),
+        "把很短的一段涡近似成直线，沿这条线看过去，空气绕着中心转。两支箭头标在同一条半径方向上，速度却沿圆的切线。图中的倍数关系只用于理想直涡丝的核外区域。");
+    illustrate("17","地面改变了什么","刚才改变时间，现在改变离地高度",
+        pair("远离地面","靠近地面")+
+        disc(82,53)+disc(252,53)+many(3,i=>arrow(46+36*i,66,46+36*i,137,sea))+
+        path("M229 66Q228 112 192 112M275 66Q276 112 312 112",blue,3)+
+        arrow(200,112,181,112,blue)+arrow(304,112,323,112,blue)+arrow(252,66,252,103,blue)+
+        line(184,124,320,124,ink,4)+txt(252,147,"地面"),
+        "先等两边气流都稳定下来。下洗可以穿过想象的桨盘，却不能穿过硬地面，只能向周围转弯。要比较地效，得先约定保持推力相同，还是保持桨距和转速相同。");
+    illustrate("18","一圈里有哪些运动","整圈抬高和一侧抬高有什么区别？",
+        pair("锥度 · 两侧都高","倾斜 · 一高一低")+
+        many(2,i=>{
+            const x=84+168*i;
+            return guide(x-70,82,x+70,82)+line(x,82,x,135,dim,5)+
+                path(`M${x-65} ${i?106:58}L${x} 82L${x+65} 58`,i?blue:sea,5)+dot(x,82,ink,6);
+        }),
+        "从侧面定格相隔半圈的两个桨尖。若两边都高出参考面，先看平均挥舞角。若一边更高、一边更低，就看随方位变化的分量。真实运动可以把这两种变化叠在一起。");
+    illustrate("19","高速飞行有两侧限制","两侧都可能到极限，原因却不同",
+        ring(167,79,59,dim,2)+line(109,79,225,79,sea,5)+dot(167,79,ink,6)+
+        arrow(167,66,167,9,ink)+arrow(111,84,111,115,hot)+arrow(223,74,223,9,blue)+
+        txt(53,53,"后行侧",hot)+txt(50,80,"相减",hot)+txt(50,108,"易失速",hot)+
+        txt(282,53,"前行侧",blue)+txt(282,80,"相加",blue)+txt(282,108,"压缩性",blue)+txt(166,114,"俯视"),
+        "图中机头向上，从上方看旋翼逆时针转。黑箭头是前飞方向，彩色箭头画出相对空气的切向速度。右侧旋转方向与前飞同向，左侧相反。这里选的半径还没有反流。后行侧动压较小，维持升力常需更大攻角。前行侧则要先检查马赫数。");
+    illustrate("20","失去驱动后，旋翼怎样获得能量","从电机驱动换到下降自转",
+        pair("有动力悬停","稳定自转示意")+disc(83,83)+disc(253,83)+
+        many(3,i=>arrow(50+33*i,53,50+33*i,121,sea)+arrow(220+33*i,121,220+33*i,53,blue))+
+        txt(83,147,"电机供能",sea)+txt(253,147,"高度换能量",blue),
+        "刚才看的是机身会不会偏航，现在看主旋翼自己能否维持转速。随旋翼观察，自转下降时气流总体向上穿盘，部分桨段可从气流获得驱动转矩。全盘驱动与消耗平衡时，转速才能保持。");
+
+
+    illustrate("21","六个自由度怎样表示","沿一根轴走，还是绕它转？",
+        pair("沿轴平移","绕轴转动")+many(2,i=>{
+            const x=84+168*i;
+            return guide(x,39,x,142)+box(x-29,83,58,23,pale)+line(x-45,83,x+45,83,ink,4)+dot(x,83,ink,5);
+        })+arrow(84,77,84,37,sea)+path("M196 95C186 146 319 146 310 95",blue,2.5)+arrow(311,105,309,92,blue),
+        "拿一支竖直的笔代表一根坐标轴。让模型沿笔上移，重心位置改变。再固定重心，让机头绕笔转，改变的是朝向。对三根互相垂直的轴各做一次，就得到三种平移和三种转动。");
+    illustrate("22a","4　算出 M4 的一个网格点","把桨盘展开成一张取样表",
+        many(8,j=>many(12,i=>dot(29+i*19,39+j*13,i===8?hot:dim,i===8?4:2.5)))+
+        txt(134,19,"半径从根到尖 · 12 列",sea)+txt(285,64,"8 个方位")+txt(285,92,"第 9 列",hot)+
+        guide(190,85,251,85)+arrow(26,145,244,145),
+        "每一列固定一个半径，每一行换一个方位。先沿橙色一列看一圈，再换到下一列。方位方向取平均，半径方向累加。网格里的点代表计算样本，空中依然只有实际那几片桨。");
+    illustrate("22b","2　为什么日志里的入流和推力看起来差了一步","把同一个子步按先后顺序拆开",
+        node(52,40,"步初入流")+arrow(102,40,119,40)+node(169,40,"本步推力",hot)+
+        arrow(218,40,235,40)+node(284,40,"目标入流",blue)+arrow(284,63,284,91,blue)+
+        node(284,116,"步末入流",blue)+path("M234 116H52V80",dim,2,"none","4 4")+arrow(52,80,52,62,dim)+
+        txt(145,100,"下一子步才使用"),
+        "从左上角开始读。橙色的推力已用步初的气流算完，才轮到空气向新目标靠近。所以同一行记录里的步末入流，会参与下一步的受力计算。");
+    illustrate("22c","4　把力放回作用点","把同一股水平力向上挪",
+        pair("穿过重心","作用在桨毂")+many(2,i=>{
+            const x=84+i*168;
+            return box(x-37,85,74,43,pale,14)+line(x,52,x,106,ink,3)+line(x-49,52,x+49,52,ink,3)+
+                dot(x,106,ink,6)+arrow(x,i?52:106,x+64,i?52:106,hot)+txt(x,148,"重心");
+        })+guide(229,52,229,106)+txt(204,85,"力臂",blue),
+        "力的大小和方向相同，重心的平移加速度也相同。左边的力穿过重心，右边的力作用得更高，多出一个转动效果。算力臂时量重心到力的作用线的垂直距离。");
+    illustrate("23","4　四个扭矩和一个转速","沿传动路径追踪电机输出",
+        node(53,73,"电机输出")+arrow(101,73,132,73)+dot(139,73,sea,5)+
+        path("M139 73V27H214M139 73V122H214",dim)+
+        many(3,i=>arrow(197,27+i*47.5,216,27+i*47.5,i===1?sea:dim)+
+            node(274,27+i*47.5,["尾桨负载","传给主桨","机械摩擦"][i],i===1?sea:hot,102))+
+        line(139,74.5,197,74.5,sea),
+        "先把转矩都折算到主轴一侧。电机输出要分给尾桨并克服摩擦，剩下的才传给主旋翼。再把这份转矩与主桨气动负载比较，才能判断转速怎么变。");
+    illustrate("24","从静态平衡到扰动响应","相同的初始偏差，两种后续走势",
+        arrow(34,78,318,78,dim,1.5)+line(34,12,34,145)+txt(85,20,"姿态偏差")+txt(298,101,"时间")+
+        path("M34 41C86 41 81 97 133 97S179 69 220 69S266 82 310 82",sea,3)+
+        path("M34 41C86 41 81 124 133 124S179 19 220 19S266 141 310 141",hot,2.5,"none","6 4")+
+        txt(168,147,"虚线振幅越来越大",hot),
+        "把配平姿态画成中间的水平线。两条示意曲线起初都朝它靠近，只有实线的摆幅逐次缩小。要判断动态稳定性，得继续观察后面几次摆动。下表再看实际仿真记录。");
+    illustrate("25","3　为什么大总距叠加大周期会失速","把一圈拆成八个方位来看峰值",
+        many(8,i=>{const a=i*Math.PI/4;return dot(84+48*Math.cos(a),84+48*Math.sin(a),Math.cos(a)>.7?hot:blue,6)})+
+        dot(84,84,dim)+arrow(91,84,120,84,hot)+txt(84,18,"俯视桨盘")+
+        many(8,i=>{const h=55+39*Math.cos(i*Math.PI/4);return box(166+i*20,131-h,13,h,h>80?hot:blue,3)})+
+        txt(241,23,"各方位攻角示意")+guide(157,51,329,51),
+        "从右侧橙点开始，顺时针把八个采样值排成一行。总距抬高整组柱子，周期变距让一侧更高、对侧更低。即使平均值不高，也可能有几个方位先越过虚线所示的分离门槛。这里画的是趋势。");
+    illustrate("26","先知道求解器怎样走过 2 ms","同一条速度线，选左端还是右端？",
+        pair("用步初速度","用步末速度")+many(2,i=>{
+            const x=22+i*168;
+            return (i?box(x,42,120,83,pale,0):"")+guide(x,42,x+120,42)+guide(x+120,42,x+120,125)+
+                line(x,125,x,35)+line(x,125,x+127,125)+line(x,125,x+120,42,hot,3)+
+                line(x,i?42:125,x+120,i?42:125,blue,3)+dot(x+i*120,i?42:125,blue,5)+
+                txt(x+60,148,i?"高估位移":"低估位移",blue);
+        }),
+        "回到预备课的速度图，横轴是时间，纵轴是速度。橙线表示从静止匀加速，线下三角形面积就是实际位移。取蓝点的速度代表整步，左图得到零，右图得到整个矩形。缩小步长就能减小这块面积差。");
+
+
+    return mount;
+})();
+
 function plain(html) {
     const el = document.createElement("template");
     el.innerHTML = html;
@@ -6094,7 +6493,7 @@ function home() {
     main.insertAdjacentHTML(
         "beforeend",
         `
-        <div class="heading"><h2>学习路线</h2><span>3 个阶段　/　26 课　/　29 个交互图解</span></div>
+        <div class="heading"><h2>学习路线</h2><span>3 个阶段　/　26 课　/　30 个交互图解</span></div>
         <div class="stages">${stages
             .map(
                 (s, i) => `<button>
@@ -6133,7 +6532,9 @@ function lesson(p) {
           <a href="#${prev?.id || "home"}">${icon("left")}<span>${prev ? number(prev) + "　" + prev.title : "课程概览"}</span></a>
           <a href="#${next?.id || "lab"}"><span>${next ? number(next) + "　" + next.title : "仿真实验室"}</span>${icon("arrow")}</a>
         </div></article>`;
-    stopDemo = window.mountLessonDemo($(".demo"), p.id);
+    const stopMain = window.mountLessonDemo($(".demo"), p.id);
+    const stopShear = p.id === "01" ? mountShear($(".shear")) : null;
+    stopDemo = () => { stopMain(); stopShear?.(); };
     $("#done").onclick = () => {
         state.done =
             state.done.includes(p.id) ? state.done.filter((id) => id !== p.id) : [...state.done, p.id];
@@ -6304,7 +6705,8 @@ function render() {
     main.focus({ preventScroll: true });
     const route = id === "lab" ? "lab/" + sub : id;
     const linked = bindEquations(main, route, id === "lab" ? labEq : sub);
-    scrollTo(0, linked ? 0 : history.state?.y || 0);
+    if (id === "01" && sub === "shear") $(".shear").scrollIntoView({ block: "start" });
+    else scrollTo(0, linked ? 0 : history.state?.y || 0);
     track();
 
 }
