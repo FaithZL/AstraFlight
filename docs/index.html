@@ -5,6 +5,19 @@
   <meta name="description" content="零基础直升机空气动力学教程，26 课、30 个交互图解与 12 组飞行仿真实验数据。">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>直升机空气动力学 · AstraFlight</title>
+  <meta name="theme-color" content="#0e161e">
+  <script>
+    // Apply the saved preference before the first paint, including offline.
+    const state = { done: [], last: "start", stage: 1, dark: true };
+    try {
+        Object.assign(state, JSON.parse(localStorage.getItem("astraflight.aero.v1")));
+    } catch {}
+    function applyPalette() {
+        document.documentElement.dataset.theme = state.dark ? "dark" : "light";
+        document.querySelector('meta[name="theme-color"]').content = state.dark ? "#0e161e" : "#ffffff";
+    }
+    applyPalette();
+  </script>
   <style>:root {
     --ink: #182d3a;
     --text: #344c59;
@@ -29,16 +42,16 @@
     color-scheme: light;
 }
 :root[data-theme="dark"] {
-    --ink: #ecf5f8;
-    --text: #d1dfe6;
-    --muted: #9db2bf;
-    --border: #314956;
-    --accent: #66daca;
-    --strong: #8de6d7;
-    --hint: #163e40;
-    --sheet: #101e28;
-    --pale: #1b303c;
-    --nav: #152732;
+    --ink: #dce6ed;
+    --text: #bdcbd6;
+    --muted: #96aabb;
+    --border: #293a48;
+    --accent: #5ecbb9;
+    --strong: #7ddcca;
+    --hint: #123337;
+    --sheet: #0e161e;
+    --pale: #16232e;
+    --nav: #111d27;
     color-scheme: dark;
 }
 * {
@@ -421,6 +434,29 @@ main > p {
 }
 .primary:hover {
     background: #005d55;
+}
+[data-theme="dark"] .hero {
+    background: radial-gradient(ellipse 38% 56% at 75% 49%, #315462 0%, transparent 100%),
+        linear-gradient(110deg, #13232d, #122d36 66%, #16333d);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--border);
+}
+[data-theme="dark"] .hero p { color: var(--text) }
+[data-theme="dark"] .eyebrow { color: var(--accent) }
+[data-theme="dark"] .art { color: #7fc9ca }
+[data-theme="dark"] .art small { color: #a0c9d0 }
+[data-theme="dark"] .art img { filter: drop-shadow(0 0 4px #a5e6f22e) drop-shadow(0 12px 12px #06111955) }
+[data-theme="dark"] .actions a:last-child {
+    color: var(--ink);
+    border-color: #43606c;
+    background: #192f3b;
+}
+[data-theme="dark"] .actions a:last-child:hover { background: #25434c }
+@media (max-width:780px) {
+    [data-theme="dark"] .hero {
+        background: radial-gradient(ellipse 65% 32% at 50% 25%, #315462, transparent),
+            linear-gradient(165deg, #16333d, #13232d);
+    }
 }
 .heading {
     display: flex;
@@ -1150,8 +1186,13 @@ body:has(dialog[open]) {
     background-size: 26px 26px;
 }
 [data-theme="dark"] .demo canvas {
-    filter: brightness(0.84);
+    background-color: var(--pale);
+    border-color: var(--border);
+    background-image:
+        linear-gradient(#90b5cc0b 1px, transparent 1px),
+        linear-gradient(90deg, #90b5cc0b 1px, transparent 1px);
 }
+[data-theme="dark"] .prose img { background: var(--pale) }
 .metrics,
 .adjust {
     font-variant-numeric: tabular-nums;
@@ -2730,12 +2771,18 @@ body:has(dialog[open]) {
     const { PI, cos, sin, sqrt, abs, atan2, exp, hypot } = Math,
         turn = 2 * PI,
         deg = PI / 180;
-    const ink = "#173f54",
-        dim = "#456678",
-        sea = "#00796f",
-        sun = "#b4480c",
-        blue = "#225fc1",
-        light = "#abc8cd";
+    // Repaint the current frame in place so a theme change never resets a slider.
+    const day = {
+        ink: "#173f54", dim: "#456678", sea: "#00796f", sun: "#b4480c", blue: "#225fc1",
+        light: "#abc8cd", paper: "#ffffff", halo: "#f4faf9e8", foil: "#b9dfdc", rail: "#d9e7e9",
+        fill: "#aedbd4", disk: "#e7f4f2", hub: "#bccfd2", bar: "#89b9bc", reverse: "#f2a05d"
+    };
+    const night = {
+        ink: "#dce6ed", dim: "#a2b7c6", sea: "#5ecbb9", sun: "#ffae77", blue: "#89c4ff",
+        light: "#557688", paper: "#16232e", halo: "#16232ef0", foil: "#235358", rail: "#314858",
+        fill: "#255052", disk: "#1b393f", hub: "#344d5d", bar: "#4d858b", reverse: "#9c5127"
+    };
+    let palette, ink, dim, sea, sun, blue, light;
     const scenes = {},
         samples = {};
     let ctx, model;
@@ -2785,7 +2832,7 @@ body:has(dialog[open]) {
         ctx.textBaseline = "middle";
         ctx.fillStyle = color;
         ctx.lineWidth = 5;
-        ctx.strokeStyle = "#f4faf9e8";
+        ctx.strokeStyle = palette.halo;
         ctx.strokeText(text, x, y);
         ctx.fillText(text, x, y);
     }
@@ -2810,15 +2857,15 @@ body:has(dialog[open]) {
                 Y = y + sign * r * sin(a);
             line(x, y, X, Y, ink, 7);
             line(x + 0.32 * (X - x), y + 0.32 * (Y - y), X, Y, sign > 0 ? sea : blue, 13);
-            circle(X, Y, 5, "white", ink, 2);
+            circle(X, Y, 5, palette.paper, ink, 2);
         }
         circle(x, y, 9, ink);
-        circle(x, y, 3, "white");
+        circle(x, y, 3, palette.paper);
     }
     function disc(x, y, r) {
         line(x - r, y, x + r, y, ink, 7);
         circle(x, y, 8, ink);
-        circle(x, y, 3, "white");
+        circle(x, y, 3, palette.paper);
     }
     function foil(x, y, chord, angle) {
         ctx.save();
@@ -2827,7 +2874,7 @@ body:has(dialog[open]) {
         ctx.scale(-1, 1);
         ctx.rotate(angle * deg);
         const shape = (p, s) => [(p - 0.5) * chord, s * 0.085 * chord * sin(PI * p ** 0.65)];
-        path([...curve((p) => shape(p, -1)), ...curve((p) => shape(1 - p, 1))], ink, 2.5, "#b9dfdc");
+        path([...curve((p) => shape(p, -1)), ...curve((p) => shape(1 - p, 1))], ink, 2.5, palette.foil);
         line(-chord / 2, 0, chord / 2, 0, ink, 1.6, true);
         ctx.restore();
     }
@@ -2886,7 +2933,7 @@ body:has(dialog[open]) {
         ctx.restore();
     }
     function bar(x, y, w, ratio, color = sea) {
-        line(x, y, x + w, y, "#d9e7e9", 11);
+        line(x, y, x + w, y, palette.rail, 11);
         if (ratio > 0) line(x, y, x + w * ratio, y, color, 11);
     }
     function plot(fn, position, xText, yText, second, third) {
@@ -2909,7 +2956,7 @@ body:has(dialog[open]) {
                 c,
                 3.5,
             );
-            circle(...at(f, position), 6, c, "white", 2);
+            circle(...at(f, position), 6, c, palette.paper, 2);
         }
     }
     const tip = ((3200 * turn) / 60) * 0.4375;
@@ -3100,7 +3147,7 @@ body:has(dialog[open]) {
                 a = 0.8 + 1.45 * t;
             rotor(144, 120, 100, a);
             circle(144, 120, f * 100, null, sea, 2);
-            circle(144 + 100 * f * cos(a), 120 + 100 * f * sin(a), 7, "white", sun, 3);
+            circle(144 + 100 * f * cos(a), 120 + 100 * f * sin(a), 7, palette.paper, sun, 3);
             label(310, 42, "截面速度", sea, 19, "left");
             bar(310, 76, 200, f, sea);
             label(310, 134, "与声速相比", blue, 19, "left");
@@ -3234,7 +3281,7 @@ body:has(dialog[open]) {
         (ar, t) => {
             const w = 390 * sqrt(ar / 16),
                 h = w / ar;
-            ctx.fillStyle = "#aedbd4";
+            ctx.fillStyle = palette.fill;
             ctx.fillRect(280 - w / 2, 58, w, h);
             ctx.strokeStyle = ink;
             ctx.strokeRect(280 - w / 2, 58, w, h);
@@ -3427,7 +3474,7 @@ body:has(dialog[open]) {
             line(48, 192, 511, 192 - 463 * Math.tan(6 * deg), sea, 3);
             label(68, 27, "桨根", dim, 16);
             line(121, 27, 440, 27, ink, 6);
-            circle(121 + (319 * (v - 0.1)) / (0.4375 - 0.1), 27, 7, "white", sea, 3);
+            circle(121 + (319 * (v - 0.1)) / (0.4375 - 0.1), 27, 7, palette.paper, sea, 3);
             label(492, 27, "桨尖", dim, 16);
             label(164, 94, "桨相对空气的运动", sun);
             label(407, 103, "桨叶弦线", sea);
@@ -3450,12 +3497,12 @@ body:has(dialog[open]) {
                 r = rows[i - 1];
             const radius = (n) => (104 * (0.1 + ((0.4375 - 0.1) * n) / 12)) / 0.4375;
             for (let j = 12; j >= 0; j--)
-                circle(134, 120, radius(j), j === i ? "#32b7a5" : "#e7f4f2", light, 1);
-            circle(134, 120, radius(0), "#bccfd2");
+                circle(134, 120, radius(j), j === i ? "#32b7a5" : palette.disk, light, 1);
+            circle(134, 120, radius(0), palette.hub);
             circle(134, 120, 5, ink);
             for (const [j, d] of rows.entries()) {
                 const X = 293 + j * 20;
-                line(X, 188, X, 188 - 36 * d.vi, j === i - 1 ? sea : "#89b9bc", 12);
+                line(X, 188, X, 188 - 36 * d.vi, j === i - 1 ? sea : palette.bar, 12);
             }
             line(277, 188 - 36 * 2.878, 528, 188 - 36 * 2.878, sun, 2, true);
             label(405, 27, "诱导速度", sea);
@@ -3552,9 +3599,9 @@ body:has(dialog[open]) {
         (v, t) => {
             const mu = v / tip,
                 b = 0.75 * tip;
-            circle(145, 121, 103, "#dcefeb", light);
-            circle(145 + mu * 51.5, 121, mu * 51.5, "#f2a05d", sun);
-            circle(145, 121, (103 * 0.1) / 0.4375, "#c2cfd8aa", dim);
+            circle(145, 121, 103, palette.disk, light);
+            circle(145 + mu * 51.5, 121, mu * 51.5, palette.reverse, sun);
+            circle(145, 121, (103 * 0.1) / 0.4375, palette.hub + "cc", dim);
             line(42, 121, 248, 121, ink, 3);
             circle(145, 121, 5, ink);
             arrow(67, 121, 67, 121 - 0.5 * (b + v), sea, 5);
@@ -3583,7 +3630,7 @@ body:has(dialog[open]) {
         (L) => {
             const y = 65 + 200 * L,
                 F = 0.616 / L;
-            circle(170, 65, 51, "#dcefed", light);
+            circle(170, 65, 51, palette.disk, light);
             line(170, 65, 170, y, ink, 8);
             circle(170, y, 8, ink);
             circle(170, 65, 9, ink);
@@ -4018,8 +4065,14 @@ body:has(dialog[open]) {
         });
         observer.observe(root);
         document.addEventListener("visibilitychange", suspend);
+        function recolor() {
+            palette = state.dark ? night : day;
+            ({ ink, dim, sea, sun, blue, light } = palette);
+            paint();
+        }
+        canvas.addEventListener("palettechange", recolor);
         stop();
-        paint();
+        recolor();
         return () => {
             stop();
             observer.disconnect();
@@ -6525,18 +6578,39 @@ const stageName = (n) => ["预备课", "第一阶段", "第二阶段", "第三�
 const byId = (id) => pages.find((p) => p.id === id);
 const group = (n) => pages.filter((p) => p.stage === n);
 const number = (p) => (p.stage ? `第 ${p.id} 课` : "预备课");
-let state = { done: [], last: "start", stage: 1 };
-try {
-    Object.assign(state, JSON.parse(localStorage.getItem("astraflight.aero.v1")));
-} catch {}
 function save() {
     try {
         localStorage.setItem("astraflight.aero.v1", JSON.stringify(state));
     } catch {}
 }
+// The six standalone SVGs have their own fixed colours, outside the page CSS.
+const nightIllustration = {
+    "#223e55": "#dce6ed", "#007568": "#5ecbb9", "#ae4b15": "#ffae77",
+    "#476079": "#afc1cd", "#c6d6df": "#456171", "#f7fafc": "#16232e",
+    "#d2edea": "#235358", "#637b8c": "#91aaba", "#d7edee": "#20404b",
+    "#789eaa": "#89acbd", "#45627a": "#9bb4c4", "#e0edf4": "#273f54",
+    "#7393a8": "#91acba", "#93acbc": "#6e91a8"
+};
+const illustrationSources = new WeakMap();
+function colorIllustrations() {
+    const prefix = "data:image/svg+xml;base64,";
+    for (const img of $$('.prose img[src^="data:image/svg+xml;base64,"]')) {
+        if (!illustrationSources.has(img)) {
+            const source = atob(img.src.slice(prefix.length));
+            const tinted = source.replace(/#[0-9a-f]{6}\b/g, key => nightIllustration[key] || key);
+            illustrationSources.set(img, { light: img.src, dark: prefix + btoa(tinted) });
+        }
+        img.src = illustrationSources.get(img)[document.documentElement.dataset.theme];
+    }
+}
 function theme() {
-    document.documentElement.dataset.theme = state.dark ? "dark" : "light";
-    $("#theme").innerHTML = icon(state.dark ? "sun" : "moon");
+    applyPalette();
+    const toggle = $("#theme");
+    toggle.title = state.dark ? "切换到日间模式" : "切换到夜间模式";
+    toggle.setAttribute("aria-label", toggle.title);
+    toggle.innerHTML = icon(state.dark ? "sun" : "moon");
+    $(".demo canvas")?.dispatchEvent(new Event("palettechange"));
+    colorIllustrations();
     const doc = $("iframe")?.contentDocument;
     if (doc) doc.documentElement.style.colorScheme = state.dark ? "dark" : "light";
 }
@@ -6651,6 +6725,7 @@ function lesson(p) {
           <a href="#${prev?.id || "home"}">${icon("left")}<span>${prev ? number(prev) + "　" + prev.title : "课程概览"}</span></a>
           <a href="#${next?.id || "lab"}"><span>${next ? number(next) + "　" + next.title : "仿真实验室"}</span>${icon("arrow")}</a>
         </div></article>`;
+    colorIllustrations();
     const stopMain = window.mountLessonDemo($(".demo"), p.id);
     const stopShear = p.id === "01" ? mountShear($(".shear")) : null;
     stopDemo = () => { stopMain(); stopShear?.(); };
@@ -6712,7 +6787,7 @@ function diagram() {
         new ResizeObserver(resize).observe(doc.body);
         resize();
     };
-    frame.srcdoc = section;
+    frame.srcdoc = section.replace("color-scheme: light dark;", "color-scheme: " + document.documentElement.dataset.theme + ";");
 }
 const search = $("#search"),
     input = $("input", search);
