@@ -1420,6 +1420,56 @@ body:has(dialog[open]) {
 .worked-math math { math-style: normal; flex: none }
 @media(max-width: 359px) { .worked-math { font-size: 16px } }
 
+
+/* Keep the result in view while scrolling through the adjustable parameters. */
+#meaning .formula-switch button { font-size: 14px }
+#meaning:has(#live-example:not([hidden])) { height: min(820px, 94dvh); max-height: 94dvh }
+#live-example { display: flex; flex-direction: column; min-height: 0; flex: 1; font-variant-numeric: tabular-nums }
+.live-readout { flex: none; margin: 0 16px; padding: 0 14px 11px; border-radius: 12px; background: var(--hint); color: var(--strong) }
+.live-bar, .live-total { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.live-bar select { font-size: 16px; font-weight: 600; flex: 1; min-width: 0; height: 42px; text-overflow: ellipsis }
+.live-bar select option { background: var(--sheet); color: var(--ink) }
+.live-jump, .live-reset { color: var(--accent); font-size: 14px; height: 42px; min-width: 44px; font-weight: 600 }
+.live-total { flex-wrap: wrap; gap: 2px 10px }
+.live-total output { font-size: 23px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere }
+.live-total small { font-size: 13px }
+.live-math { line-height: 1.5; margin-top: 4px; font-size: 15px; color: var(--text); overflow-wrap: anywhere; max-height: 5.1em; overflow-y: auto }
+.live-scroll { padding: 0 20px 14px; overflow-y: auto; overscroll-behavior: contain; min-height: 0; color: var(--text); line-height: 1.5 }
+.live-field { display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) 110px; gap: 0 7px; padding: 9px 0 1px; border-bottom: 1px solid var(--border) }
+.live-field label { font-size: 15px; font-weight: 550; color: var(--ink); overflow-wrap: anywhere }
+.live-field small, .live-scroll > small { font-size: 13px; font-weight: 400; color: var(--muted) }
+.live-field input[type="number"] { background: var(--pale); border-radius: 7px; border: 1px solid var(--border); padding: 4px 7px; font-size: 16px; font-weight: 550; color: var(--strong); min-width: 0; width: 100%; height: 39px; text-align: right; appearance: textfield; -moz-appearance: textfield }
+.live-field input::-webkit-inner-spin-button { appearance: none; margin: 0 }
+.live-field input[type="range"] { grid-column: 1/-1; margin: 0; width: 100%; min-width: 0; accent-color: var(--accent); height: 39px; cursor: pointer; touch-action: pan-y }
+.live-field .live-error { grid-column: 1/-1; color: var(--ink); font-weight: 600; padding-bottom: 6px }
+.live-field input[aria-invalid="true"] { border: 2px solid #cf7336 }
+.live-scroll h4 { margin: 16px 0 6px; font-size: 16px; color: var(--strong) }
+.live-note:not(:empty) { font-size: 14px; margin: 8px 0; padding: 10px; background: var(--pale); border-radius: 9px }
+.live-scroll ol { list-style: none; margin: 0 0 10px; padding: 0 }
+.live-scroll li button { display: flex; width: 100%; flex-wrap: wrap; justify-content: space-between; align-items: baseline; text-align: left; font-size: 14px; padding: 10px; border-radius: 9px; gap: 4px; overflow-wrap: anywhere }
+.live-scroll li button[aria-pressed="true"] { background: var(--hint); color: var(--strong) }
+.live-scroll li strong { font-size: 16px; color: var(--strong) }
+.live-scroll .substitution { width: 100%; font-size: 15px; color: var(--text) }
+@media (max-width:650px) {
+    .live-scroll { padding-inline: 16px }
+    .live-readout { margin: 0 12px; padding-inline: 12px }
+    #meaning:has(#live-example:not([hidden])) #equation-preview { max-height: 14dvh; padding-block: 6px; margin-bottom: 6px }
+}
+@media (max-height:600px) {
+    #meaning:has(#live-example:not([hidden])) { height: 100dvh; max-height: 100dvh }
+    #meaning:has(#live-example:not([hidden])) #equation-preview { display: none }
+    .live-readout { padding-bottom: 4px }
+    .live-total output { font-size: 18px }
+    .live-bar select, .live-jump, .live-reset { height: 32px }
+    .live-math { max-height: 2.9em; font-size: 13px }
+}
+@media (max-height:430px) and (min-width:560px) {
+    #live-example { display: grid; grid-template-columns: 38% 1fr; grid-template-rows: minmax(0, 1fr) }
+    .live-readout { margin: 5px 0 5px 12px; overflow-y: auto }
+    .live-math { max-height: none }
+}
+
+
 /* Equations keep their printed numbers in the lesson data. */
 .math-guide {
     display: flex;
@@ -1660,10 +1710,12 @@ body:has(dialog[open]) {
     </div>
     <div id="equation-preview" class="eq-body"></div>
     <div class="formula-switch" role="group" aria-label="公式解读">
-      <button type="button" aria-controls="meanings" aria-pressed="true" id="terms-toggle">符号与单位</button>
-      <button type="button" aria-controls="worked" aria-pressed="false" id="worked-toggle">推导与算例</button>
+      <button type="button" aria-controls="meanings" aria-pressed="true" id="terms-toggle">符号单位</button>
+      <button type="button" aria-controls="worked" aria-pressed="false" id="worked-toggle">公式推导</button>
+      <button type="button" aria-controls="live-example" aria-pressed="false" id="live-toggle">互动算例</button>
     </div>
     <div id="meanings"></div>
+    <section id="live-example" aria-label="互动算例" hidden></section>
     <section id="worked" tabindex="0" aria-labelledby="worked-title" hidden></section>
     <div class="meaning-foot">
       <div class="copy-actions"><button id="copy-url">复制链接</button><button id="copy-prompt">复制给 AI</button></div>
@@ -3960,6 +4012,7 @@ function eqHash(route, no) {
 function termName(node) {
     return node.textContent.replace("m˙", "ṁ").replace("β˙", "β̇").replace("β¨", "β̈");
 }
+const basicOperators = new Set(["+", "−", "×", "÷", "=", "<", ">", "≥", "≤", "…"]);
 function termEntries(source) {
     const result = new Map();
     function add(key, name, node, operation = false) {
@@ -3975,6 +4028,7 @@ function termEntries(source) {
     }
     for (const node of source.querySelectorAll("[data-k]")) {
         const key = node.dataset.k;
+        if (basicOperators.has(key)) continue;
         // Powers change the unit of a term, but the base symbol keeps its own definition.
         let symbol = node;
         if (node.localName === "msubsup" && key !== "vi∗") {
@@ -3983,7 +4037,6 @@ function termEntries(source) {
         }
         add(key, termName(symbol), symbol, node.localName === "mo" && source.dataset.expr.length > 1 && key !== "°");
     }
-    if (source.querySelector("mfrac")) add("分式", "分式", null, true);
     if (source.querySelector("msqrt")) add("√", "√", null, true);
     if (source.querySelector("msup, msubsup:not([data-k='vi∗'])")) add("次方", "次方", null, true);
     return Array.from(result.values()).sort((a, b) => Number(!!a.operation) - Number(!!b.operation));
@@ -4003,9 +4056,8 @@ function selectTerm(key, scroll = true) {
 }
 function pickKey(target, source) {
     const symbol = target.closest("[data-k]");
-    if (symbol) return symbol.dataset.k;
+    if (symbol) return basicOperators.has(symbol.dataset.k) ? undefined : symbol.dataset.k;
     if (target.localName === "msqrt") return "√";
-    if (target.localName === "mfrac") return "分式";
     if (target.closest("msup, msubsup")) return "次方";
     if (target.localName === "mn" && source.querySelector("[data-fact]")) return "value";
 }
@@ -4026,6 +4078,7 @@ const unitNames = {
 // Steps in a single calculation share one explanation. Each anchor still opens its own original equation.
 const solutions = new Map();
 for (const [ids, ...solution] of JSON.parse($("#worked-data").textContent)) {
+    solution.exerciseId = ids.split(" ")[0];
     for (const id of ids.split(" ")) solutions.set(id, solution);
 }
 const worked = $("#worked"), termsToggle = $("#terms-toggle"), workedToggle = $("#worked-toggle");
@@ -4039,7 +4092,7 @@ function showSolution([title, derivation, example, check, formulas]) {
     heading.id = "worked-title";
     heading.textContent = title;
     worked.append(heading);
-    for (const [name, text] of [["逐步推导", derivation], ["代入计算", example]]) {
+    for (const [name, text] of [["逐步推导", derivation], ["原例计算", example]]) {
         const subhead = document.createElement("h4");
         subhead.textContent = name;
         const steps = document.createElement("ol");
@@ -4061,14 +4114,1671 @@ function showSolution([title, derivation, example, check, formulas]) {
     note.textContent = withUnits(check);
     worked.append(note);
 }
-function setSolutionView(explain) {
+
+// Avoid rounding intermediate results. Only format numbers at the point of display.
+function showNumber(value) {
+    if (!Number.isFinite(value)) return "—";
+    if (Math.abs(value) < 1e-13) return "0";
+    return String(Number(value.toPrecision(6))).replace("-", "−");
+}
+function fmt(strings, ...values) {
+    return strings.reduce((out, text, i) => {
+        if (i === 0) return text;
+        const x = values[i - 1], value = showNumber(x);
+        return out + (x < -1e-13 ? "(" + value + ")" : value) + text;
+    }, "");
+}
+function evaluateExample(model, inputs) {
+    const rows = [];
+    model.calculate(inputs, (label, unit, value, expression) => {
+        rows.push({ label, unit, value, expression });
+        return value;
+    });
+    return rows;
+}
+const liveExample = $("#live-example"), liveToggle = $("#live-toggle");
+const savedExamples = new Map();
+// A few derivations compare several specific operating points. Open the one in the selected equation.
+const initialCases = {
+    "12.12": [1,3], "12.13": [1,-3], "12.14": [1,3], "12.15": [1,-9],
+    "13.07": [0,0], "13.08": [0,0], "13.09": [0,1], "13.10": [0,1],
+    "19.04": [4,270], "22a.23": [0,40], "22b.08": [0,-0.36],
+    "22b.09": [0,-1.435], "22b.11": [0,0], "23.22": [1,-2.6],
+};
+function exampleNote(id, inputs, results) {
+    const [a,b,c] = inputs;
+    const invalid = results.some(row => !Number.isFinite(row.value));
+    switch (id) {
+        case "start.29": return invalid ? "配方后右边为负数，这时没有实数根。" : "";
+        case "07.08": return "最后一行只演示线性外推，不能用于预测大攻角下的实际升力。";
+        case "12.s15":
+            if (invalid) return "当前处于中间下降区，理想根式没有实数解。把法向速度调到 " + showNumber(-2*a) + " m/s 或更低，或改为非负速度。";
+            return b < 0 ? "快速下降，取风车制动分支的小根。" : "悬停或爬升，使用正根。";
+        case "13.s11": return a === 0 ? "盘内速度为零，不能使用高速近似。完整解仍然有效。" : "高速近似只在盘内速度远大于诱导速度时有用。";
+        case "15.01": return "固定两片桨、弦长 0.04 m、条宽 0.01 m。小角度近似用弧度。";
+        case "15.25": return "逐环法对 12 个中点分别求入流。统一入流用二分法求叶素总推力与全盘动量推力相等的速度。";
+        case "16.s01": return b === 0 ? "到涡心的距离为零，直涡丝模型在这里无定义。" : "";
+        case "19.01": return invalid ? "后行侧速率为零，不能用其动压作分母。" : "动压比只比较正前行和正后行两侧，未计轴向分量。";
+        case "20.03": case "24.s20": return invalid ? "所需尾力比重量大，按这组垂直受力假设无法配平。" : "";
+        case "21.04": return "桨盘法线在 XY 平面内倾斜，第一步先扣除风速。";
+        case "22a.s01": return "编号从 0 开始。减小网格数后，超过范围的编号取最后一格。";
+        case "22a.04": if (invalid) return "切向和轴向分量都为零，来流方向没有定义。"; break;
+        case "22a.s26": return results[0].value <= results[1].value ? "当前处于小攻角线性段。" : "超过拐点后，按双曲正切平滑限幅。";
+        case "22a.22": return "低速表单独计算。最后一行给出转速对常规分支的权重，两套载荷在积分后混合。";
+        case "22a.55": return "单点已含两片桨和方位平均。整盘分别累加 12 个半径、8 个方位的贡献。";
+        case "22a.59": return "参照网格为 32 × 32。比较不同网格时，保持总距和入流不变。";
+        case "22b.01": if (a === 0) return "推力为零时，模型直接返回零。速度比没有定义，不参与计算。"; break;
+        case "22b.08": return a >= 0 ? "悬停或爬升，取正根。" : a >= -0.72 ? "低速下降，用三次曲线连接峰值与悬停点。" : a > -2.15 ? "过渡区，用三次曲线连接风车分支与峰值。" : "快速下降，使用风车制动分支。";
+        case "22b.15": return b < 1e-6 ? "无盘内气流，模型直接用轴向解。迭代值仅供对照。" : "从初猜连续更新 14 次，按斜流权重与轴向解混合。";
+        case "22b.27": return a >= 1.55 || b === 0 ? "修正消失，两个倍率都回到 1。" : "静风下先增推，再用修正后的推力求入流。";
+        case "22c.s01": if (a === 0 && c === 0) return "盘内速度为零时没有单位方向，不能直接把力投回两轴。"; break;
+        case "23.08": if (results[4].value === 0) return "合速为零时无侧向来流，模型直接取零侧力，方向比用零占位。"; break;
+        case "23.14": return "单独考察侧力公式，假定侧滑模型已完全启用。";
+        case "23.20": return results[2].value < 0 ? "反向来流，按速度比削减穿盘速度，最多削减 30%。" : "使用正向穿盘速度根式，已扣除 0.6 m/s 死区。";
+        case "25.15": return "每隔 45° 采样一次，八个方位的权重之和除以 8 得到分离目标。";
+    }
+    return invalid ? "这一步在当前输入下无定义，请检查分母、开方条件或速度方向。" : "";
+}
+
+function showSubstitution(container, text) {
+    const parts = text.split("^1.5");
+    container.textContent = parts[0];
+    for (const tail of parts.slice(1)) {
+        const exponent = document.createElement("sup");
+        exponent.textContent = "1.5";
+        container.append(exponent, tail);
+    }
+}
+function buildCalculator(record) {
+    const { model, anchor } = record;
+    const initial = model.inputs.map(p => p[2]);
+    const preset = initialCases[anchor];
+    if (preset) initial[preset[0]] = preset[1];
+    const memoryKey = preset ? anchor : model.id;
+    const baseline = evaluateExample(model, initial);
+    const values = (savedExamples.get(memoryKey) || initial).slice();
+    const focus = model.focus[anchor] ?? model.focus[anchor.split(".")[1]] ?? model.primary;
+    liveExample.innerHTML = `
+      <div class="live-readout">
+        <div class="live-bar">
+          <select aria-label="选择要观察的结果"></select>
+          <button type="button" class="live-jump">看步骤</button>
+          <button type="button" class="live-reset">还原</button>
+        </div>
+        <div class="live-total"><output aria-live="polite"></output><small></small></div>
+        <div class="live-math"></div>
+      </div>
+      <div class="live-scroll">
+        <div class="live-fields"></div>
+        <h4>逐步代入</h4>
+        <div class="live-note"></div>
+        <ol></ol>
+        <small>计算保留中间精度，显示值经过舍入。点任一步，置顶观察它的变化。</small>
+      </div>`;
+    const find = selector => liveExample.querySelector(selector);
+    const select = find("select"), result = find("output"), delta = find(".live-total small");
+    const expression = find(".live-math"), notice = find(".live-note"), reset = find(".live-reset");
+    const scroll = find(".live-scroll");
+    const jump = find(".live-jump");
+    const firstStep = find("h4");
+    const atSteps = () => firstStep.getBoundingClientRect().top < scroll.getBoundingClientRect().top + scroll.clientHeight * 0.55;
+    scroll.onscroll = () => { jump.textContent = atSteps() ? "调参数" : "看步骤"; };
+    jump.onclick = () => {
+        if (atSteps()) scroll.scrollTop = 0;
+        else scroll.scrollTop += firstStep.getBoundingClientRect().top - scroll.getBoundingClientRect().top - 5;
+    };
+    const steps = baseline.map(({ label }, i) => {
+        select.add(new Option(label, i));
+        const step = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.innerHTML = `<span>${i + 1}　${label}</span><strong></strong><span class="substitution"></span>`;
+        button.onclick = () => {
+            select.value = String(i);
+            update();
+            scroll.scrollTop = 0;
+        };
+        step.append(button);
+        find("ol").append(step);
+        return button;
+    });
+    select.value = String(focus);
+    select.onchange = update;
+    const fields = model.inputs.map(([name, unit, original, min, max, tick], i) => {
+        const field = document.createElement("div");
+        field.className = "live-field";
+        const id = "parameter-" + i;
+        const caption = name + (unit ? " (" + unit + ")" : "");
+        const spec = `min="${min}" max="${max}" step="${tick || 'any'}"`;
+        field.innerHTML = `<label for="${id}">${name} <small>${unit}</small></label>
+          <input id="${id}" type="number" inputmode="${tick ? 'numeric' : 'decimal'}" ${spec} aria-label="${caption}" autocomplete="off">
+          <input type="range" ${spec} aria-label="调节${caption}">
+          <small class="live-error" hidden>请输入 ${min} 至 ${max} ${tick ? '之间的整数' : '之间的数值'}</small>`;
+        const [box, slider] = field.querySelectorAll("input");
+        const error = field.querySelector(".live-error");
+        function sync() {
+            box.value = slider.value = String(values[i]);
+            error.hidden = true;
+            box.removeAttribute("aria-invalid");
+        }
+        sync();
+        slider.oninput = () => {
+            const v = slider.valueAsNumber;
+            const digits = Math.max(0, 3 - Math.ceil(Math.log10(max - min)));
+            values[i] = tick || v === min || v === max ? v : Math.max(min, Math.min(max, Number(v.toFixed(digits))));
+            sync();
+            update();
+        };
+        box.oninput = () => {
+            const v = box.valueAsNumber;
+            error.hidden = Number.isFinite(v) && box.validity.valid;
+            box.setAttribute("aria-invalid", !error.hidden);
+            if (error.hidden) {
+                values[i] = v;
+                slider.value = String(v);
+            }
+            update();
+        };
+        box.onkeydown = event => {
+            if (event.key === "Enter") box.blur();
+            if (event.key === "Escape") {
+                event.preventDefault();
+                sync();
+                update();
+            }
+        };
+        find(".live-fields").append(field);
+        return { box, slider, sync, error };
+    });
+    function update() {
+        const text = row => showNumber(row.value) + (row.unit && Number.isFinite(row.value) ? (row.unit === "°" ? "" : " ") + row.unit : "");
+        copyState.textContent = "";
+        manualCopy.hidden = true;
+        if (fields.some(f => !f.error.hidden)) {
+            result.textContent = "请检查输入";
+            expression.textContent = delta.textContent = notice.textContent = "";
+            jump.disabled = true;
+            find("ol").hidden = true;
+            record.calculation = "";
+            return;
+        }
+        jump.disabled = false;
+        find("ol").hidden = false;
+        savedExamples.set(memoryKey, values.slice());
+        const rows = evaluateExample(model, values);
+        if (model.id === "13.s11" && values[0] === 0) rows[4].expression = "盘内速度为零，高速近似不适用";
+        if (model.id === "12.s15") {
+            const [h, n] = values;
+            const half = showNumber(Math.abs(n / 2));
+            rows[1].expression = half + "² " + (n < 0 ? "− " : "+ ") + showNumber(h) + "²";
+            rows[2].expression = showNumber(-n / 2) + (n < 0 ? " − " : " + ") + "√(" + showNumber(rows[1].value) + ")";
+        }
+        if (model.id === "22b.01" && values[0] === 0) {
+            for (const index of [1, 2, 3]) {
+                rows[index].expression = "零推力时跳过";
+                rows[index].value = NaN;
+            }
+            rows[4].expression = "零推力直接返回零";
+        }
+        const index = select.selectedIndex;
+        const active = rows[index];
+        const diff = active.value - baseline[index].value;
+        result.textContent = text(active);
+        delta.textContent = Number.isFinite(diff) ?
+            (Math.abs(diff) < 1e-13 ? "与原例相同" : "比原例 " + (diff > 0 ? "+" : "") + showNumber(diff) + " " + active.unit) :
+            Number.isFinite(active.value) ? "原例无实数解" : "此条件下无解";
+        showSubstitution(expression, active.expression);
+        notice.textContent = exampleNote(model.id, values, rows);
+        if (!Number.isFinite(active.value)) expression.textContent = notice.textContent;
+        rows.forEach((row, i) => {
+            const step = steps[i];
+            step.setAttribute("aria-pressed", index === i);
+            step.querySelector("strong").textContent = text(row);
+            showSubstitution(step.querySelector(".substitution"), row.expression);
+        });
+        const given = fields.map(({ slider }, i) => {
+            const [label, unit] = model.inputs[i];
+            slider.setAttribute("aria-valuetext", values[i] + " " + unit);
+            return label + " " + values[i] + " " + unit;
+        });
+        record.calculation = ["我的互动算例", ...given, ...rows.map(row =>
+            row.label + "　" + row.expression + " ≈ " + text(row)), notice.textContent, "请重点解释" + active.label + "怎样随输入变化。"].filter(Boolean).join("\n");
+    }
+    reset.onclick = () => {
+        initial.forEach((v,i) => { values[i] = v; fields[i].sync(); });
+        select.value = String(focus);
+        scroll.scrollTop = 0;
+        update();
+    };
+    update();
+}
+
+// Standalone teaching examples. All quantities use the units printed next to their controls.
+// Each definition is keyed by the first anchor in its worked example. A step records the
+// substituted expression and returns the unrounded number for the next step.
+const exercises = new Map();
+{
+    const { abs, atan2, cos, exp, max, min, sign, sin, sqrt, tanh, PI: pi } = Math;
+    const rad = x => x * pi / 180, deg = x => x * 180 / pi;
+    const sind = x => sin(rad(x)), cosd = x => cos(rad(x));
+    const angle = (y, x) => x === 0 && y === 0 ? NaN : deg(atan2(y, x));
+    const clip = x => min(1, max(0, x));
+    const smooth = x => clip(x) ** 2 * (3 - 2 * clip(x));
+    const ratio = (a, b) => b === 0 ? 0 : a / b;
+    const radicand = (v, h) => (v / 2) ** 2 + (v >= 0 ? 1 : -1) * h ** 2;
+    const axial = (v, r) => -v / 2 + (v < 0 ? -1 : 1) * sqrt(r);
+    const tail = (v, h) => v >= 0 ? v / 2 + Math.hypot(v / 2, h) : h * (1 - 0.3 * clip(-v / max(2 * h, 1)));
+    function stall(t, c, p, onset, width) {
+        let sum = 0;
+        for (let j = 0; j < 8; j++) sum += smooth((abs(t + c * cosd(j * 45) - p) - onset) / width);
+        return sum;
+    }
+
+    // Lesson 22b. The Hermite segments join values and slopes at the two descent thresholds.
+    function axis(x) {
+        if (x >= 0 || x <= -2.15) return axial(x, radicand(x, 1));
+        if (x >= -0.72) {
+            const t = -x / 0.72;
+            return 1 + 0.18 * smooth(t) + 0.36 * t * (1 - t) ** 2;
+        }
+        const root = sqrt(1.075 ** 2 - 1), low = 1.075 - root;
+        const t = (x + 2.15) / 1.43;
+        return low + (1.18 - low) * smooth(t) + (1.075 / root - 1) * 0.715 * t * (1 - t) ** 2;
+    }
+    const blend = (x, u) => u < 1e-6 ? 0 : x >= 0 ? 1 : u ** 2 / (1 + u ** 2);
+    function iterate(x, u) {
+        const fixed = u ** 2 + (0.65 * smooth(-x / 0.8)) ** 2 + 1e-6;
+        let y = 1 / Math.hypot(1, u);
+        for (let i = 0; i < 14; i++) y = 0.6 * y + 0.4 / sqrt(fixed + (x + y) ** 2);
+        return y;
+    }
+    function flow(x, u) {
+        const weight = blend(x, u);
+        return (1 - weight) * axis(x) + weight * iterate(x, u);
+    }
+
+    // Lessons 15 and 22a. Integrate the published geometry, without a flight simulator.
+    const radius = 0.4375, rootRadius = 0.1, width = (radius - rootRadius) / 12;
+    function rings(omega, pitch, density) {
+        const k = 0.055295 * 4.19447 / 16;
+        let force = 0;
+        for (let j = 0; j < 12; j++) {
+            const r = rootRadius + (j + 0.5) * width;
+            const velocity = omega * radius * (sqrt(k ** 2 + 2 * k * rad(pitch) * r / radius) - k);
+            force += 4 * pi * density * velocity ** 2 * r * width;
+        }
+        return force;
+    }
+    function lift(alpha) {
+        const b = 5.7 * abs(alpha), knee = 0.9 * 1.74, gap = 1.74 - knee;
+        return sign(alpha) * (880 / 1195.859898818923) * (b <= knee ? b : knee + gap * tanh((b - knee) / gap));
+    }
+    function element(ut, pitch, vi, density, r, dr, count) {
+        const phi = atan2(vi, ut), diff = rad(pitch) - phi;
+        const cl = lift(atan2(sin(diff), cos(diff)));
+        const scale = density * (ut * ut + vi * vi) * 0.038 * dr / count;
+        const l = scale * cl * (1 - 0.25 * (r / radius) ** 8);
+        const d = scale * (0.0105 + 0.018 * cl * cl);
+        return { l, d, force: l * cos(phi) - d * sin(phi), moment: r * (l * sin(phi) + d * cos(phi)) };
+    }
+    const pointL = (o, t, v, d, r) => element(o * r, t, v, d, r, width, 8).l;
+    const pointD = (o, t, v, d, r) => element(o * r, t, v, d, r, width, 8).d;
+    function integrate(o, t, v, d, forward = 0, nr = 12, na = 8) {
+        let force = 0, moment = 0;
+        const dr = (radius - rootRadius) / nr;
+        for (let i = 0; i < nr; i++) {
+            const r = rootRadius + (i + 0.5) * dr;
+            for (let j = 0; j < na; j++) {
+                const ut = o * r - forward * sin(2 * pi * (j + 0.5) / na);
+                const point = element(ut, t, v, d, r, dr, na);
+                force += point.force;
+                moment += point.moment;
+            }
+        }
+        return { force, moment };
+    }
+    const grid = (t, v, p, nr, na) => integrate(3200 * pi / 30, t, v, 1.225, p, nr, na).force;
+    const thrust = (...args) => integrate(...args).force;
+    const torque = (...args) => integrate(...args).moment;
+    function balance(o, t, d) {
+        let lo = 0, hi = o * radius;
+        for (let j = 0; j < 36; j++) {
+            const mid = (lo + hi) / 2;
+            if (thrust(o, t, mid, d) > 2 * d * pi * (radius * mid) ** 2) lo = mid;
+            else hi = mid;
+        }
+        return (lo + hi) / 2;
+    }
+    function exercise(id, inputs, calculate, primary, focus) {
+        exercises.set(id, { id, inputs, calculate, primary, focus });
+    }
+    // Parameter tuples give name, unit, initial value, lower and upper bounds, and optional tick.
+    // The final arguments select a result row by default and for particular equation numbers.
+
+    // 速度怎样改变
+    exercise("start.01", [["初速度","m/s",0,-10,10],["末速度","m/s",4,-10,10],["用时","s",1,0.1,5]], ([u, v, t], row) => {
+        const d = row("速度变化", "m/s", v-u, fmt`${v} − ${u}`);
+        const a = row("平均加速度", "m/s²", d/t, fmt`${d} ÷ ${t}`);
+    }, 1, {});
+    // 从重量到净加速度
+    exercise("start.02", [["质量","kg",1.25,0.1,5],["向上推力","N",15,0,55],["重力加速度","m/s²",9.81,1,12]], ([m, f, g], row) => {
+        const w = row("重量", "N", m*g, fmt`${m} × ${g}`);
+        const n = row("合力", "N", f-w, fmt`${f} − ${w}`);
+        const a = row("向上加速度", "m/s²", n/m, fmt`${n} ÷ ${m}`);
+    }, 2, {"03":0,"02":1});
+    // 为什么功率要乘速度
+    exercise("start.05", [["同向力","N",12,0,30],["路程","m",4,0,20],["用时","s",2,0.1,10]], ([f, d, t], row) => {
+        const v = row("速度", "m/s", d/t, fmt`${d} ÷ ${t}`);
+        const w = row("做功", "J", f*d, fmt`${f} × ${d}`);
+        const p = row("功率", "W", f*v, fmt`${f} × ${v}`);
+    }, 2, {});
+    // 从扳手的弧长到轴功率
+    exercise("start.06", [["切向力","N",5,0,20],["力臂","m",0.2,0,1],["转角","rad",0.5,0,6.28],["用时","s",0.1,0.01,2]], ([f, r, b, t], row) => {
+        const q = row("转矩", "N·m", f*r, fmt`${f} × ${r}`);
+        const s = row("弧长", "m", r*b, fmt`${r} × ${b}`);
+        const w = row("做功", "J", q*b, fmt`${q} × ${b}`);
+        const o = row("角速度", "rad/s", b/t, fmt`${b} ÷ ${t}`);
+        const p = row("轴功率", "W", q*o, fmt`${q} × ${o}`);
+    }, 4, {"06":0,"07":2});
+    // 度和弧度的换算
+    exercise("start.s13", [["角度","°",6,-360,360]], ([a], row) => {
+        const x = row("占一圈比例", "", a/360, fmt`${a} ÷ 360`);
+        const t = row("弧度", "rad", x*2*pi, fmt`${x} × 2 × π`);
+    }, 1, {});
+    // 从转数到桨叶速度
+    exercise("start.10", [["转速","RPM",3200,0,6000],["半径","m",0.3,0,1]], ([n, r], row) => {
+        const f = row("每秒转数", "圈/s", n/60, fmt`${n} ÷ 60`);
+        const o = row("角速度", "rad/s", f*2*pi, fmt`${f} × 2 × π`);
+        const v = row("线速度", "m/s", o*r, fmt`${o} × ${r}`);
+    }, 2, {"10":1});
+    // 三角函数就是边长比
+    exercise("start.s18", [["邻边","",4,0.1,10],["对边","",3,0,10]], ([x, y], row) => {
+        const r = row("斜边", "", sqrt(x**2+y**2), fmt`√(${x}² + ${y}²)`);
+        const s = row("正弦", "", y/r, fmt`${y} ÷ ${r}`);
+        const c = row("余弦", "", x/r, fmt`${x} ÷ ${r}`);
+        const t = row("正切", "", y/x, fmt`${y} ÷ ${x}`);
+        const a = row("夹角", "°", angle(y,x), fmt`atan2°(${y}, ${x})`);
+    }, 4, {"12":1,"13":2,"14":3});
+    // 三个方向合成一根箭头
+    exercise("start.15", [["横向分量","",3,-10,10],["纵向分量","",4,-10,10],["第三分量","",0,-10,10]], ([x, y, z], row) => {
+        const s = row("长度平方", "", x**2+y**2+z**2, fmt`${x}² + ${y}² + ${z}²`);
+        const r = row("向量长度", "", sqrt(s), fmt`√(${s})`);
+    }, 1, {});
+    // 点积怎样取出一个方向
+    exercise("start.s28", [["横向分量","",3,-10,10],["纵向分量","",4,-10,10],["投影方向","°",90,-180,180]], ([x, y, a], row) => {
+        const c = row("单位方向X", "", cosd(a), fmt`cos°(${a})`);
+        const s = row("单位方向Y", "", sind(a), fmt`sin°(${a})`);
+        const d = row("投影长度", "", x*c+y*s, fmt`${x} × ${c} + ${y} × ${s}`);
+    }, 2, {});
+    // 叉积每一项从哪里来
+    exercise("start.s37", [["力臂Y","m",0.2,-1,1],["力臂X","m",0,-1,1],["力X","N",5,-20,20],["力Y","N",0,-20,20],["力Z","N",0,-20,20]], ([y, x, f, g, z], row) => {
+        const a = row("力矩X", "N·m", y*z, fmt`${y} × ${z}`);
+        const b = row("力矩Y", "N·m", -x*z, fmt`−${x} × ${z}`);
+        const c = row("力矩Z", "N·m", x*g-y*f, fmt`${x} × ${g} − ${y} × ${f}`);
+    }, 2, {});
+    // 看懂乘方和省略的乘号
+    exercise("start.s46", [["角速度","rad/s",200,0,500],["半径","m",0.1,0,1],["密度","kg/m³",1.2,0.5,2]], ([o, r, d], row) => {
+        const v = row("速率", "m/s", o*r, fmt`${o} × ${r}`);
+        const p = row("惯性压力量级", "Pa", d*v*v, fmt`${d} × ${v} × ${v}`);
+    }, 1, {});
+    // 变化量和大小有何区别
+    exercise("start.s52", [["初速度","m/s",2,-10,10],["末速度","m/s",-3,-10,10]], ([u, v], row) => {
+        const d = row("速度变化", "m/s", v-u, fmt`${v} − ${u}`);
+        const s = row("末速大小", "m/s", abs(v), fmt`绝对值(${v})`);
+        const a = row("变化的大小", "m/s", abs(d), fmt`绝对值(${d})`);
+    }, 2, {"22":0,"23":1,"24":1});
+    // 小段求和怎样变成积分
+    exercise("start.s58", [["积分上限","m",0.6,0,2]], ([r], row) => {
+        const c = row("上限立方", "m³", r**3, fmt`${r}³`);
+        const s = row("从零积分", "m³", c/3, fmt`${c} ÷ 3`);
+    }, 1, {});
+    // 从平均到瞬时
+    exercise("start.s63", [["初速度","m/s",3,-5,10],["末速度","m/s",3.4,-5,10],["时间间隔","s",0.1,0.01,1]], ([u, v, t], row) => {
+        const d = row("速度差", "m/s", v-u, fmt`${v} − ${u}`);
+        const a = row("平均加速度", "m/s²", d/t, fmt`${d} ÷ ${t}`);
+    }, 1, {});
+    // 一个时间常数还剩多少
+    exercise("start.s66", [["起始差距","m/s",5,0,15],["已过时间","ms",20,0,200],["时间常数","ms",20,5,100]], ([v, t, k], row) => {
+        const a = row("时间比", "", t/k, fmt`${t} ÷ ${k}`);
+        const r = row("剩余比例", "", exp(-a), fmt`exp( − ${a})`);
+        const d = row("余量", "m/s", v*r, fmt`${v} × ${r}`);
+    }, 2, {});
+    // 平方律和单位
+    exercise("start.s68", [["初速","m/s",10,1,50],["末速","m/s",20,0,80],["面积倍率","",0.5,0.1,2]], ([u, v, s], row) => {
+        const q = row("动压倍率", "", (v/u)**2, fmt`(${v} ÷ ${u})²`);
+        const f = row("力的倍率", "", q*s, fmt`${q} × ${s}`);
+    }, 1, {});
+    // 为什么要加四
+    exercise("start.26", [["等式右边","",5,-4,32]], ([b], row) => {
+        const c = row("配方后右边", "", b+2**2, fmt`${b} + 2²`);
+        const p = row("较大根", "", -2+sqrt(c), fmt`−2 + √(${c})`);
+        const n = row("较小根", "", -2-sqrt(c), fmt`−2 − √(${c})`);
+        const v = row("较大根代回左边", "", p**2+4*p, fmt`${p}² + 4 × ${p}`);
+    }, 1, {"28":1});
+    // 一般的配方法
+    exercise("start.29", [["一次项系数之半","",3,-6,6],["等式右边","",7,-10,30]], ([k, b], row) => {
+        const d = row("配方后右边", "", k**2+b, fmt`${k}² + ${b}`);
+        const p = row("较大实根", "", -k+sqrt(d), fmt`−${k} + √(${d})`);
+        const n = row("较小实根", "", -k-sqrt(d), fmt`−${k} − √(${d})`);
+    }, 1, {});
+    // 用转矩求功率
+    exercise("start.32", [["轴转速","RPM",3000,0,6000],["转矩","N·m",0.5,0,3]], ([n, q], row) => {
+        const f = row("每秒转数", "圈/s", n/60, fmt`${n} ÷ 60`);
+        const o = row("角速度", "rad/s", f*2*pi, fmt`${f} × 2 × π`);
+        const p = row("功率", "W", q*o, fmt`${q} × ${o}`);
+    }, 2, {"32":1});
+    // 一立方米有多少质量
+    exercise("01.s01", [["密度","kg/m³",1.225,0.5,2],["体积","L",10,1,100]], ([d, v], row) => {
+        const a = row("体积", "m³", v/1000, fmt`${v} ÷ 1000`);
+        const m = row("质量", "kg", d*a, fmt`${d} × ${a}`);
+        const g = row("质量", "g", m*1000, fmt`${m} × 1000`);
+    }, 2, {});
+    // 从气体体积到密度
+    exercise("01.02", [["密度","kg/m³",1.225,0.5,2],["气温","°C",15,-50,60],["摩尔质量","kg/mol",0.02897,0.02,0.04]], ([d, c, m], row) => {
+        const k = row("绝对温度", "K", c+273.15, fmt`${c} + 273.15`);
+        const r = row("比气体常数", "J/(kg·K)", 8.314/m, fmt`8.314 ÷ ${m}`);
+        const p = row("压强", "Pa", d*r*k, fmt`${d} × ${r} × ${k}`);
+    }, 2, {"03":1});
+    // 一个帕斯卡有多大
+    exercise("01.s06", [["压力","N",1,0,20],["受力面积","m²",0.02,0.001,0.1]], ([f, a], row) => {
+        const s = row("单位面积倍率", "m⁻²", 1/a, fmt`1 ÷ ${a}`);
+        const p = row("压强", "Pa", f*s, fmt`${f} × ${s}`);
+    }, 1, {});
+    // 两块板之间的剪切力
+    exercise("01.05", [["板间距","mm",1,0.1,5],["上板速度","m/s",2,0,10],["下板速度","m/s",0,-5,5],["动力黏度","μPa·s",18,5,50],["板面积","m²",0.02,0.001,0.1]], ([h, v, u, m, a], row) => {
+        const d = row("间距换算", "m", h/1000, fmt`${h} ÷ 1000`);
+        const b = row("速度差", "m/s", abs(v-u), fmt`绝对值(${v} − ${u})`);
+        const g = row("速度梯度大小", "s⁻¹", b/d, fmt`${b} ÷ ${d}`);
+        const k = row("动力黏度", "Pa·s", m/1000000, fmt`${m} ÷ 1000000`);
+        const s = row("剪应力", "Pa", k*g, fmt`${k} × ${g}`);
+        const f = row("切向力", "N", s*a, fmt`${s} × ${a}`);
+    }, 4, {});
+    // 两面压力为什么要相减
+    exercise("01.06", [["下表面压强","Pa",100050,99900,100200],["上表面压强","Pa",100000,99900,100200],["平板面积","m²",0.02,0.001,0.1]], ([b, a, s], row) => {
+        const p = row("向上压差", "Pa", b-a, fmt`${b} − ${a}`);
+        const f = row("净向上力", "N", p*s, fmt`${p} × ${s}`);
+    }, 1, {});
+    // 侧风下的真实空速
+    exercise("02.01", [["向前地速","m/s",8,0,30],["向右风速","m/s",6,-15,15]], ([x, w], row) => {
+        const y = row("侧向空速", "m/s", 0-w, fmt`0 − ${w}`);
+        const v = row("合成空速", "m/s", sqrt(x**2+y**2), fmt`√(${x}² + ${y}²)`);
+    }, 1, {});
+    // 桨叶每秒走多远
+    exercise("02.s02", [["半径","m",0.3,0,1],["每秒圈数","圈/s",50,0,100]], ([r, f], row) => {
+        const s = row("每圈路程", "m", 2*pi*r, fmt`2 × π × ${r}`);
+        const v = row("切向速率", "m/s", f*s, fmt`${f} × ${s}`);
+    }, 1, {});
+    // 穿过截面的空气
+    exercise("03.s01", [["密度","kg/m³",1.2,0.5,2],["入口面积","m²",0.5,0.05,2],["入口速率","m/s",4,0,20],["出口面积","m²",0.25,0.05,2]], ([d, a, v, b], row) => {
+        const q = row("体积流率", "m³/s", a*v, fmt`${a} × ${v}`);
+        const m = row("质量流率", "kg/s", d*q, fmt`${d} × ${q}`);
+        const w = row("出口速率", "m/s", m/(d*b), fmt`${m} ÷ (${d} × ${b})`);
+        const t = row("出口质量流率", "kg/s", d*b*w, fmt`${d} × ${b} × ${w}`);
+    }, 1, {"02":2});
+    // 把动量变化换成力
+    exercise("03.s08", [["质量流率","kg/s",2.4,0,10],["入口向下速度","m/s",4,0,20],["出口向下速度","m/s",8,0,30]], ([m, u, v], row) => {
+        const d = row("速度变化", "m/s", v-u, fmt`${v} − ${u}`);
+        const f = row("空气向下合力", "N", m*d, fmt`${m} × ${d}`);
+        const r = row("风扇反力向下分量", "N", -f, fmt`−${f}`);
+    }, 1, {});
+    // 同一股气流的三笔账
+    exercise("03.s12", [["密度","kg/m³",1.2,0.5,2],["入口面积","m²",0.5,0.05,2],["入口速度","m/s",4,0,20],["出口面积","m²",0.25,0.05,2]], ([d, a, u, b], row) => {
+        const m = row("质量流率", "kg/s", d*a*u, fmt`${d} × ${a} × ${u}`);
+        const v = row("出口速度", "m/s", m/(d*b), fmt`${m} ÷ (${d} × ${b})`);
+        const f = row("向下合力", "N", m*(v-u), fmt`${m} × (${v} − ${u})`);
+        const e = row("单位质量动能差", "J/kg", (v**2-u**2)/2, fmt`(${v}² − ${u}²) ÷ 2`);
+        const p = row("气流功率", "W", m*e, fmt`${m} × ${e}`);
+    }, 4, {"05":0});
+    // 伯努利方程的能量账
+    exercise("04.s01", [["密度","kg/m³",1.225,0.5,2],["入口速率","m/s",10,0,60],["出口速率","m/s",20,0,60],["出口相对高度","m",0,-10,10]], ([d, u, v, h], row) => {
+        const a = row("入口动压", "Pa", d*u**2/2, fmt`${d} × ${u}² ÷ 2`);
+        const b = row("出口动压", "Pa", d*v**2/2, fmt`${d} × ${v}² ÷ 2`);
+        const c = row("重力项增量", "Pa", d*9.81*h, fmt`${d} × 9.81 × ${h}`);
+        const p = row("静压降", "Pa", b-a+c, fmt`${b} − ${a} + ${c}`);
+    }, 3, {});
+    // 动压里的二分之一
+    exercise("04.s05", [["密度","kg/m³",1.225,0.5,2],["末速","m/s",20,0,60],["从静止加速用时","s",2,0.1,10],["空气体积","m³",1,0.1,5]], ([d, v, t, b], row) => {
+        const m = row("质量", "kg", d*b, fmt`${d} × ${b}`);
+        const s = row("路程", "m", v*t/2, fmt`${v} × ${t} ÷ 2`);
+        const f = row("力", "N", m*v/t, fmt`${m} × ${v} ÷ ${t}`);
+        const e = row("动能", "J", f*s, fmt`${f} × ${s}`);
+        const q = row("动压", "Pa", e/b, fmt`${e} ÷ ${b}`);
+    }, 4, {});
+    // 从压差反求速率
+    exercise("04.04", [["动压","Pa",245,0,2000],["密度","kg/m³",1.225,0.5,2]], ([q, d], row) => {
+        const b = row("速率平方", "m²/s²", 2*q/d, fmt`2 × ${q} ÷ ${d}`);
+        const v = row("空速", "m/s", sqrt(b), fmt`√(${b})`);
+    }, 1, {});
+    // 两种应力的比值
+    exercise("05.s01", [["密度","kg/m³",1.2,0.5,2],["动力黏度","μPa·s",18,5,50],["速率","m/s",100,0,200],["弦长","m",0.038,0.01,0.2]], ([d, m, v, c], row) => {
+        const n = row("运动黏度", "m²/s", m/1000000/d, fmt`${m} ÷ 1000000 ÷ ${d}`);
+        const r = row("雷诺数", "", v*c/n, fmt`${v} × ${c} ÷ ${n}`);
+    }, 1, {"02":0});
+    // 飞行速度与声速
+    exercise("05.s13", [["相对速率","m/s",102,0,400],["声速","m/s",340,280,380],["观察时间","s",0.1,0.01,1]], ([v, c, t], row) => {
+        const s = row("物体距离", "m", v*t, fmt`${v} × ${t}`);
+        const a = row("声波距离", "m", c*t, fmt`${c} × ${t}`);
+        const r = row("马赫数", "", s/a, fmt`${s} ÷ ${a}`);
+    }, 2, {});
+    // 同一片桨上的两个相似参数
+    exercise("05.04", [["角速度","rad/s",335.1,0,500],["半径","m",0.4375,0.1,1],["半径比","",1,0,1],["弦长","m",0.038,0.01,0.1],["运动黏度","mm²/s",15,5,40],["声速","m/s",340,280,380]], ([o, r, x, c, n, a], row) => {
+        const v = row("当地速率", "m/s", o*r*x, fmt`${o} × ${r} × ${x}`);
+        const k = row("运动黏度", "m²/s", n/1000000, fmt`${n} ÷ 1000000`);
+        const b = row("雷诺数", "", v*c/k, fmt`${v} × ${c} ÷ ${k}`);
+        const m = row("马赫数", "", v/a, fmt`${v} ÷ ${a}`);
+    }, 2, {"04":2,"07":2,"08":3});
+    // 攻角要用同一个参照方向
+    exercise("06.s01", [["弦线角","°",6,-20,20],["运动方向角","°",2,-20,20]], ([t, b], row) => {
+        const a = row("攻角", "°", t-b, fmt`${t} − ${b}`);
+        const r = row("弧度", "rad", rad(a), fmt`转弧度(${a})`);
+    }, 0, {});
+    // 为什么升阻力都除以同一个数
+    exercise("06.s03", [["动压","Pa",980,10,3000],["参考面积","m²",0.01,0.001,0.1],["实测升力","N",4.9,-10,15],["实测阻力","N",0.196,0,2]], ([q, s, l, d], row) => {
+        const f = row("标准力", "N", q*s, fmt`${q} × ${s}`);
+        const c = row("升力系数", "", l/f, fmt`${l} ÷ ${f}`);
+        const b = row("阻力系数", "", d/f, fmt`${d} ÷ ${f}`);
+    }, 1, {"02":2});
+    // 为什么力矩要多除一个弦长
+    exercise("06.03", [["动压","Pa",980,10,3000],["参考面积","m²",0.01,0.001,0.1],["弦长","m",0.1,0.01,0.3],["实测力矩","N·m",-0.049,-0.3,0.3]], ([q, s, c, m], row) => {
+        const a = row("标准力矩", "N·m", q*s*c, fmt`${q} × ${s} × ${c}`);
+        const b = row("力矩系数", "", m/a, fmt`${m} ÷ ${a}`);
+    }, 1, {});
+    // 从翼段面积到标准力
+    exercise("06.04", [["弦长","m",0.1,0.01,0.3],["条宽","m",0.1,0.01,0.3],["密度","kg/m³",1.225,0.5,2],["速率","m/s",40,0,100]], ([c, b, d, v], row) => {
+        const s = row("参考面积", "m²", c*b, fmt`${c} × ${b}`);
+        const q = row("动压", "Pa", d*v**2/2, fmt`${d} × ${v}² ÷ 2`);
+        const f = row("标准力", "N", q*s, fmt`${q} × ${s}`);
+    }, 2, {"05":0,"04":1});
+    // 用风洞读数算升阻比
+    exercise("06.06", [["密度","kg/m³",1.225,0.5,2],["速率","m/s",40,5,100],["参考面积","m²",0.01,0.001,0.1],["实测升力","N",4.9,-10,20],["实测阻力","N",0.196,0.01,2]], ([d, v, s, l, b], row) => {
+        const q = row("动压", "Pa", d*v**2/2, fmt`${d} × ${v}² ÷ 2`);
+        const f = row("标准力", "N", q*s, fmt`${q} × ${s}`);
+        const c = row("升力系数", "", l/f, fmt`${l} ÷ ${f}`);
+        const k = row("阻力系数", "", b/f, fmt`${b} ÷ ${f}`);
+        const r = row("升阻比", "", c/k, fmt`${c} ÷ ${k}`);
+    }, 2, {"11":0,"12":1,"A02":1,"09":2,"13":2,"10":3,"14":3,"A03":3,"15":4});
+    // 把压力分布变成升力
+    exercise("07.01", [["当地减远处压强","Pa",-98,-500,500],["远处动压","Pa",245,20,1000],["前半弦系数差","",0.8,-1,2],["后半弦系数差","",0.2,-1,2]], ([p, q, a, b], row) => {
+        const c = row("压强系数", "", p/q, fmt`${p} ÷ ${q}`);
+        const l = row("估计升力系数", "", (a+b)/2, fmt`(${a} + ${b}) ÷ 2`);
+    }, 0, {});
+    // 环量如何给出每米升力
+    exercise("07.s03", [["密度","kg/m³",1.225,0.5,2],["远处速率","m/s",40,0,100],["路径长","m",2,0.1,5],["平均切向速度","m/s",0.1,-1,1],["展长","m",0.3,0.1,2]], ([d, v, c, u, b], row) => {
+        const g = row("环量", "m²/s", c*u, fmt`${c} × ${u}`);
+        const l = row("单位展长升力大小", "N/m", d*v*abs(g), fmt`${d} × ${v} × 绝对值(${g})`);
+        const f = row("升力大小", "N", l*b, fmt`${l} × ${b}`);
+    }, 1, {"05":0});
+    // 从薄翼环量到升力斜率
+    exercise("07.06", [["攻角","°",4,-8,8],["零升角","°",0,-3,3]], ([a, z], row) => {
+        const r = row("角差", "rad", rad(a-z), fmt`转弧度(${a} − ${z})`);
+        const c = row("截面升力系数", "", 2*pi*r, fmt`2 × π × ${r}`);
+    }, 1, {});
+    // 用两个点估斜率
+    exercise("07.08", [["攻角差","°",4,0.5,10],["升力系数差","",0.4,0,1],["试探角度","°",30,0,40]], ([a, b, t], row) => {
+        const r = row("弧度差", "rad", rad(a), fmt`转弧度(${a})`);
+        const s = row("估计斜率", "rad⁻¹", b/r, fmt`${b} ÷ ${r}`);
+        const c = row("线性外推值", "", 0.11*t, fmt`0.11 × ${t}`);
+    }, 1, {"09":2});
+    // 用实测力判断失速
+    exercise("08.s01", [["动压","Pa",250,20,1000],["弦长","m",0.1,0.01,0.3],["末次单位展长力","N/m",18,0,40]], ([q, c, f], row) => {
+        const w = row("标准力", "N/m", q*c, fmt`${q} × ${c}`);
+        const a = row("第一次系数", "", 20/w, fmt`20 ÷ ${w}`);
+        const b = row("第二次系数", "", 25/w, fmt`25 ÷ ${w}`);
+        const l = row("第三次系数", "", f/w, fmt`${f} ÷ ${w}`);
+    }, 3, {});
+    // 下洗为何带来阻力
+    exercise("09.s01", [["前飞速度","m/s",20,10,60],["下洗速率","m/s",0.6,0,2],["升力","N",60,0,150]], ([v, w, l], row) => {
+        const a = row("小角度近似", "rad", w/v, fmt`${w} ÷ ${v}`);
+        const f = row("诱导阻力", "N", l*a, fmt`${l} × ${a}`);
+        const p = row("诱导功率", "W", f*v, fmt`${f} × ${v}`);
+    }, 2, {"01":0,"02":1});
+    // 有限翼的诱导阻力
+    exercise("09.s05", [["翼展","m",4,1,8],["翼面积","m²",2,0.3,6],["效率因子","",0.8,0.3,1],["升力系数","",0.6,0,1.2],["标准力","N",100,10,300]], ([b, s, e, c, f], row) => {
+        const r = row("展弦比", "", b**2/s, fmt`${b}² ÷ ${s}`);
+        const l = row("升力", "N", c*f, fmt`${c} × ${f}`);
+        const k = row("诱导阻力系数", "", c**2/(pi*e*r), fmt`${c}² ÷ (π × ${e} × ${r})`);
+        const a = row("诱导阻力", "N", f*k, fmt`${f} × ${k}`);
+    }, 3, {"04":0,"07":0,"11":1,"05":2,"12":2});
+    // 从方向角到标准力
+    exercise("09.14", [["弦线角","°",7,-8,12],["运动方向角","°",3,-5,10],["速度","m/s",20,0,80],["面积","m²",0.02,0.001,0.1],["阻力系数","",0.02,0.005,0.1]], ([t, b, v, s, k], row) => {
+        const a = row("攻角", "°", t-b, fmt`${t} − ${b}`);
+        const c = row("升力系数", "", 0.1*a, fmt`0.1 × ${a}`);
+        const q = row("动压", "Pa", 1.225*v**2/2, fmt`1.225 × ${v}² ÷ 2`);
+        const f = row("标准力", "N", q*s, fmt`${q} × ${s}`);
+        const l = row("升力", "N", f*c, fmt`${f} × ${c}`);
+        const d = row("阻力", "N", f*k, fmt`${f} × ${k}`);
+    }, 5, {"16":0,"14":1,"17":2,"18":3,"15":5});
+    // 从升阻力到竖直合力
+    exercise("09.19", [["标准力","N",4.9,0,20],["升力系数","",0.4,-1,1],["阻力系数","",0.02,0,0.2],["运动方向角","°",3,-45,45]], ([f, c, k, a], row) => {
+        const l = row("升力", "N", f*c, fmt`${f} × ${c}`);
+        const d = row("阻力", "N", f*k, fmt`${f} × ${k}`);
+        const u = row("升力竖直分量", "N", l*cosd(a), fmt`${l} × cos°(${a})`);
+        const v = row("阻力向下分量", "N", d*sind(a), fmt`${d} × sin°(${a})`);
+        const z = row("净竖直力", "N", u-v, fmt`${u} − ${v}`);
+    }, 4, {"19":0,"20":1});
+    // 桨盘和实体桨叶的面积
+    exercise("10.01", [["桨盘半径","m",0.4375,0.25,1],["桨叶片数","片",2,1,6,1],["弦长","m",0.038,0.01,0.1],["桨根半径","m",0.1,0,0.2]], ([r, b, c, h], row) => {
+        const a = row("桨盘面积", "m²", pi*r**2, fmt`π × ${r}²`);
+        const s = row("名义实度", "", b*c/(pi*r), fmt`${b} × ${c} ÷ (π × ${r})`);
+        const f = row("有效面积", "m²", b*c*(r-h), fmt`${b} × ${c} × (${r} − ${h})`);
+        const k = row("实际占比", "%", 100*f/a, fmt`100 × ${f} ÷ ${a}`);
+    }, 1, {"01":0,"02":1,"06":1});
+    // 一圈要多久
+    exercise("10.07", [["主轴转速","RPM",3200,100,6000],["当地半径","m",0.3,0,0.8],["片数","片",2,1,6,1]], ([n, r, b], row) => {
+        const f = row("每秒圈数", "圈/s", n/60, fmt`${n} ÷ 60`);
+        const t = row("一圈时间", "s", 1/f, fmt`1 ÷ ${f}`);
+        const v = row("切向速度", "m/s", 2*pi*r*f, fmt`2 × π × ${r} × ${f}`);
+        const g = row("扫过间隔", "ms", t*1000/b, fmt`${t} × 1000 ÷ ${b}`);
+    }, 1, {});
+    // 一圈里的周期变距
+    exercise("10.s16", [["方位角","°",0,0,360],["总距","°",5,-10,15],["余弦幅值","°",2,-6,6],["正弦幅值","°",0,-6,6]], ([p, t, c, s], row) => {
+        const a = row("余弦项", "°", c*cosd(p), fmt`${c} × cos°(${p})`);
+        const b = row("正弦项", "°", s*sind(p), fmt`${s} × sin°(${p})`);
+        const v = row("当地桨距", "°", t+a+b, fmt`${t} + ${a} + ${b}`);
+    }, 2, {});
+    // 转速与储能
+    exercise("10.s23", [["转动惯量","kg·m²",0.002,0.001,0.02],["角速度","rad/s",200,0,500]], ([i, o], row) => {
+        const b = row("角速度平方", "rad²/s²", o**2, fmt`${o}²`);
+        const e = row("转动能", "J", i*b/2, fmt`${i} × ${b} ÷ 2`);
+    }, 1, {});
+    // 压差怎样给空气做功
+    exercise("11.s01", [["推力","N",12,0,35],["盘面积","m²",0.5,0.1,2],["盘面速度","m/s",3,0,15]], ([t, a, v], row) => {
+        const d = row("压差", "Pa", t/a, fmt`${t} ÷ ${a}`);
+        const q = row("体积流率", "m³/s", a*v, fmt`${a} × ${v}`);
+        const p = row("压力功率", "W", d*q, fmt`${d} × ${q}`);
+    }, 2, {"01":0});
+    // 为什么远尾流速度是两倍
+    exercise("11.03", [["空气密度","kg/m³",1.2,0.5,2],["盘面积","m²",0.5,0.1,2],["盘面速度","m/s",3,0,15]], ([d, a, v], row) => {
+        const m = row("质量流率", "kg/s", d*a*v, fmt`${d} × ${a} × ${v}`);
+        const w = row("远尾流速度", "m/s", 2*v, fmt`2 × ${v}`);
+        const t = row("推力", "N", m*w, fmt`${m} × ${w}`);
+        const p = row("压力功率", "W", t*v, fmt`${t} × ${v}`);
+        const q = row("动能流率", "W", m*w**2/2, fmt`${m} × ${w}² ÷ 2`);
+    }, 1, {"03":0,"06":1,"04":2,"05":3});
+    // 从重量推到悬停功率
+    exercise("11.07", [["质量","kg",1.25,0.2,8],["桨盘半径","m",0.4375,0.15,1],["空气密度","kg/m³",1.225,0.5,2],["重力加速度","m/s²",9.80665,1,12]], ([m, r, d, g], row) => {
+        const t = row("悬停推力", "N", m*g, fmt`${m} × ${g}`);
+        const a = row("盘面积", "m²", pi*r**2, fmt`π × ${r}²`);
+        const b = row("盘载", "Pa", t/a, fmt`${t} ÷ ${a}`);
+        const v = row("盘面诱导速度", "m/s", sqrt(b/(2*d)), fmt`√(${b} ÷ (2 × ${d}))`);
+        const f = row("质量流率", "kg/s", d*a*v, fmt`${d} × ${a} × ${v}`);
+        const w = row("远尾流速度", "m/s", 2*v, fmt`2 × ${v}`);
+        const p = row("诱导功率", "W", t*v, fmt`${t} × ${v}`);
+    }, 6, {"07":0,"09":0,"10":1});
+    // 增大半径能省多少功率
+    exercise("11.s24", [["半径倍率","",1.25,0.5,2],["原诱导功率","W",35.36,1,150]], ([k, p], row) => {
+        const a = row("面积倍率", "", k**2, fmt`${k}²`);
+        const b = row("功率比例", "%", 100/sqrt(a), fmt`100 ÷ √(${a})`);
+        const f = row("新诱导功率", "W", p*b/100, fmt`${p} × ${b} ÷ 100`);
+    }, 1, {});
+    // 轴向爬升时的动量
+    exercise("12.s01", [["爬升速度","m/s",2,0,15],["诱导速度","m/s",3,0,12],["空气密度","kg/m³",1.2,0.5,2],["面积","m²",0.5,0.1,2]], ([n, v, d, a], row) => {
+        const u = row("穿盘速度", "m/s", n+v, fmt`${n} + ${v}`);
+        const w = row("远尾流速度", "m/s", n+2*v, fmt`${n} + 2 × ${v}`);
+        const m = row("质量流率", "kg/s", d*a*u, fmt`${d} × ${a} × ${u}`);
+        const t = row("推力", "N", m*(w-n), fmt`${m} × (${w} − ${n})`);
+        const p = row("功率", "W", t*u, fmt`${t} × ${u}`);
+    }, 3, {});
+    // 解出爬升诱导速度
+    exercise("12.02", [["推力","N",10.8,0.1,60],["空气密度","kg/m³",1.2,0.5,2],["桨盘面积","m²",0.5,0.1,2],["爬升速度","m/s",3,0,20]], ([t, d, a, n], row) => {
+        const h = row("悬停诱导速度", "m/s", sqrt(t/(2*d*a)), fmt`√(${t} ÷ (2 × ${d} × ${a}))`);
+        const b = row("配方后平方项", "m²/s²", n**2/4+h**2, fmt`${n}² ÷ 4 + ${h}²`);
+        const v = row("爬升诱导速度", "m/s", sqrt(b)-n/2, fmt`√(${b}) − ${n} ÷ 2`);
+        const f = row("代回推力", "N", 2*d*a*v*(n+v), fmt`2 × ${d} × ${a} × ${v} × (${n} + ${v})`);
+    }, 2, {"02":0,"03":2,"04":2});
+    // 把功率分成两部分
+    exercise("12.05", [["悬停诱导速度","m/s",3,0.5,12],["爬升速度","m/s",3,0,15],["推力","N",10.8,1,60]], ([h, n, t], row) => {
+        const v = row("诱导速度", "m/s", sqrt(n**2/4+h**2)-n/2, fmt`√(${n}² ÷ 4 + ${h}²) − ${n} ÷ 2`);
+        const k = row("诱导速度比", "", v/h, fmt`${v} ÷ ${h}`);
+        const b = row("提升功率", "W", t*n, fmt`${t} × ${n}`);
+        const c = row("诱导功率", "W", t*v, fmt`${t} × ${v}`);
+        const p = row("理想轴功率", "W", b+c, fmt`${b} + ${c}`);
+    }, 4, {"06":1,"07":1});
+    // 快速下降时为何换根
+    exercise("12.s15", [["悬停诱导速度","m/s",3,0.5,10],["法向速度","m/s",-9,-25,12],["空气密度","kg/m³",1.2,0.5,2],["桨盘面积","m²",0.5,0.1,2]], ([h, n, d, a], row) => {
+        const b = row("快速下降边界", "m/s", -2*h, fmt`−2 × ${h}`);
+        const r = row("根号内", "m²/s²", radicand(n,h), fmt`按流向配方(${n}, ${h})`);
+        const v = row("诱导速度", "m/s", axial(n,r), fmt`按流向选根(${n}, ${r})`);
+        const t = row("推力", "N", 2*d*a*v*abs(n+v), fmt`2 × ${d} × ${a} × ${v} × 绝对值(${n} + ${v})`);
+        const p = row("理想功率", "W", t*(n+v), fmt`${t} × (${n} + ${v})`);
+    }, 2, {"10":0,"08":3});
+    // 从斜流到无量纲方程
+    exercise("13.s01", [["悬停诱导速度","m/s",3,0.5,10],["盘内速率","m/s",3,0,30],["空气密度","kg/m³",1.2,0.5,2],["面积","m²",0.5,0.1,2]], ([h, p, d, a], row) => {
+        const u = row("盘内速度比", "", p/h, fmt`${p} ÷ ${h}`);
+        const y = row("入流比", "", sqrt((sqrt(u**4+4)-u**2)/2), fmt`√((√(${u}⁴ + 4) − ${u}²) ÷ 2)`);
+        const b = row("等式左边", "", y*sqrt(u**2+y**2), fmt`${y} × √(${u}² + ${y}²)`);
+        const v = row("诱导速度", "m/s", h*y, fmt`${h} × ${y}`);
+        const s = row("合速", "m/s", sqrt(p**2+v**2), fmt`√(${p}² + ${v}²)`);
+        const t = row("推力", "N", 2*d*a*v*s, fmt`2 × ${d} × ${a} × ${v} × ${s}`);
+    }, 5, {"03":0,"04":1,"05":2});
+    // 两次开方求斜流速度
+    exercise("13.s11", [["盘内速度比","",3,0,10],["悬停诱导速度","m/s",3,0.5,10]], ([u, h], row) => {
+        const z = row("入流比平方", "", (sqrt(u**4+4)-u**2)/2, fmt`(√(${u}⁴ + 4) − ${u}²) ÷ 2`);
+        const y = row("入流比", "", sqrt(z), fmt`√(${z})`);
+        const v = row("诱导速度", "m/s", h*y, fmt`${h} × ${y}`);
+        const p = row("盘内速度", "m/s", u*h, fmt`${u} × ${h}`);
+        const a = row("高速近似", "m/s", h**2/p, fmt`${h}² ÷ ${p}`);
+    }, 1, {"06":0,"13":4});
+    // 倾斜的推力怎样维持平飞
+    exercise("13.s22", [["重量","N",12,1,50],["阻力","N",3,0,25]], ([w, d], row) => {
+        const k = row("倾角正切", "", d/w, fmt`${d} ÷ ${w}`);
+        const a = row("倾角", "°", angle(d,w), fmt`atan2°(${d}, ${w})`);
+        const t = row("推力", "N", sqrt(w**2+d**2), fmt`√(${w}² + ${d}²)`);
+        const b = row("竖直分量", "N", t*cosd(a), fmt`${t} × cos°(${a})`);
+        const f = row("水平分量", "N", t*sind(a), fmt`${t} × sin°(${a})`);
+    }, 2, {"16":0,"19":1,"14":3,"15":4});
+    // 前飞时哪一项功率会上升
+    exercise("13.s32", [["密度","kg/m³",1.2,0.5,2],["有效阻力面积","m²",0.01,0.001,0.1],["前飞速度","m/s",10,0,60]], ([d, s, v], row) => {
+        const q = row("动压", "Pa", d*v**2/2, fmt`${d} × ${v}² ÷ 2`);
+        const f = row("阻力", "N", q*s, fmt`${q} × ${s}`);
+        const p = row("克服阻力功率", "W", f*v, fmt`${f} × ${v}`);
+    }, 2, {"21":1});
+    // 先画局部速度三角形
+    exercise("14.s01", [["角速度","rad/s",250,10,500],["当地半径","m",0.4,0.01,1],["法向空速","m/s",2,-10,20],["诱导速度","m/s",3,0,15],["桨距角","°",6,-20,20]], ([o, r, n, v, t], row) => {
+        const x = row("切向速度", "m/s", o*r, fmt`${o} × ${r}`);
+        const y = row("轴向速度", "m/s", n+v, fmt`${n} + ${v}`);
+        const u = row("合速", "m/s", sqrt(x**2+y**2), fmt`√(${x}² + ${y}²)`);
+        const b = row("入流角", "°", angle(y,x), fmt`atan2°(${y}, ${x})`);
+        const a = row("有效攻角", "°", t-b, fmt`${t} − ${b}`);
+    }, 4, {"01":0,"02":1,"03":2,"04":3,"05":4,"section.01":4,"section.02":1});
+    // 一条窄桨叶的升力和阻力
+    exercise("14.s13", [["空气密度","kg/m³",1.2,0.5,2],["切向速度","m/s",100,0,200],["轴向速度","m/s",5,-15,20],["弦长","m",0.04,0.01,0.1],["条宽","m",0.01,0.001,0.1],["升力系数","",0.32,-1,1],["阻力系数","",0.012,0,0.2]], ([d, u, v, c, b, l, k], row) => {
+        const q = row("动压", "Pa", d*(u**2+v**2)/2, fmt`${d} × (${u}² + ${v}²) ÷ 2`);
+        const s = row("条带面积", "m²", c*b, fmt`${c} × ${b}`);
+        const f = row("标准力", "N", q*s, fmt`${q} × ${s}`);
+        const a = row("单片升力", "N", f*l, fmt`${f} × ${l}`);
+        const e = row("单片阻力", "N", f*k, fmt`${f} × ${k}`);
+    }, 3, {"06":3,"07":4});
+    // 推力和轴矩取不同投影
+    exercise("14.08", [["单片升力","N",0.76992,-2,2],["单片阻力","N",0.028872,0,0.3],["入流角","°",2.862,-20,20],["桨叶片数","片",2,1,6,1],["半径","m",0.3,0.01,1]], ([l, d, p, b, r], row) => {
+        const u = row("单片轴向力", "N", l*cosd(p)-d*sind(p), fmt`${l} × cos°(${p}) − ${d} × sin°(${p})`);
+        const v = row("单片切向力", "N", l*sind(p)+d*cosd(p), fmt`${l} × sin°(${p}) + ${d} × cos°(${p})`);
+        const t = row("环带推力", "N", b*u, fmt`${b} × ${u}`);
+        const q = row("环带转矩", "N·m", b*r*v, fmt`${b} × ${r} × ${v}`);
+    }, 2, {"08":2,"09":3});
+    // 已知速度反求攻角
+    exercise("14.10", [["切向速度","m/s",100,1,200],["轴向速度","m/s",5,-20,25],["桨距","°",6,-15,20]], ([u, v, t], row) => {
+        const k = row("正切值", "", v/u, fmt`${v} ÷ ${u}`);
+        const p = row("入流角", "°", angle(v,u), fmt`atan2°(${v}, ${u})`);
+        const a = row("攻角", "°", t-p, fmt`${t} − ${p}`);
+    }, 2, {"13":1});
+    // 从给定参数复算单片载荷
+    exercise("14.15", [["空气密度","kg/m³",1.2,0.5,2],["切向速度","m/s",100,0,200],["轴向速度","m/s",5,-15,20],["弦长","m",0.04,0.01,0.1],["条宽","m",0.01,0.001,0.1],["升力系数","",0.32,-1,1],["阻力系数","",0.012,0,0.2]], ([d, u, v, c, b, l, k], row) => {
+        const q = row("动压", "Pa", d*(u**2+v**2)/2, fmt`${d} × (${u}² + ${v}²) ÷ 2`);
+        const s = row("条带面积", "m²", c*b, fmt`${c} × ${b}`);
+        const f = row("标准力", "N", q*s, fmt`${q} × ${s}`);
+        const a = row("单片升力", "N", f*l, fmt`${f} × ${l}`);
+        const e = row("单片阻力", "N", f*k, fmt`${f} × ${k}`);
+    }, 3, {"20":0,"21":3,"22":4});
+    // 复算两片桨的贡献
+    exercise("14.23", [["单片升力","N",0.76992,-2,2],["单片阻力","N",0.028872,0,0.3],["入流角","°",2.862,-20,20],["桨叶片数","片",2,1,6,1],["半径","m",0.3,0.01,1]], ([l, d, p, b, r], row) => {
+        const u = row("单片轴向力", "N", l*cosd(p)-d*sind(p), fmt`${l} × cos°(${p}) − ${d} × sin°(${p})`);
+        const v = row("单片切向力", "N", l*sind(p)+d*cosd(p), fmt`${l} × sin°(${p}) + ${d} × cos°(${p})`);
+        const t = row("环带推力", "N", b*u, fmt`${b} × ${u}`);
+        const q = row("环带转矩", "N·m", b*r*v, fmt`${b} × ${r} × ${v}`);
+    }, 2, {"25":2,"26":3});
+    // 为什么外半段贡献最大
+    exercise("14.s45", [["分界半径比","",0.5,0,1]], ([x], row) => {
+        const b = row("内段推力占比", "%", 100*x**3, fmt`100 × ${x}³`);
+        const f = row("外段推力占比", "%", 100-b, fmt`100 − ${b}`);
+        const q = row("外段型阻矩占比", "%", 100*(1-x**4), fmt`100 × (1 − ${x}⁴)`);
+    }, 1, {});
+    // 从叶素力得到环带推力
+    exercise("15.01", [["切向速度","m/s",100,60,160],["诱导速度","m/s",3,0,8],["桨距","rad",0.05,0,0.15],["升力斜率","rad⁻¹",4,2,7],["密度","kg/m³",1.2,0.5,2]], ([u, v, t, a, d], row) => {
+        const p = row("入流角近似", "rad", v/u, fmt`${v} ÷ ${u}`);
+        const s = row("正弦", "", sin(p), fmt`sin(${p})`);
+        const c = row("余弦", "", cos(p), fmt`cos(${p})`);
+        const k = row("升力系数", "", a*(t-p), fmt`${a} × (${t} − ${p})`);
+        const f = row("两片环带推力", "N", d*u**2/2*2*0.04*0.01*k, fmt`${d} × ${u}² ÷ 2 × 2 × 0.04 × 0.01 × ${k}`);
+    }, 4, {"04":0,"02":1,"03":2,"01":3});
+    // 一圈窄环的动量
+    exercise("15.06", [["环带半径","m",0.3,0.1,1],["环带宽度","m",0.01,0.001,0.02],["空气密度","kg/m³",1.2,0.5,2],["诱导速度","m/s",3,0,15]], ([r, w, d, v], row) => {
+        const a = row("窄环面积", "m²", 2*pi*r*w, fmt`2 × π × ${r} × ${w}`);
+        const p = row("盘载", "Pa", 2*d*v**2, fmt`2 × ${d} × ${v}²`);
+        const t = row("环带推力", "N", p*a, fmt`${p} × ${a}`);
+    }, 2, {"07":0});
+    // 选取半径和速度标尺
+    exercise("15.08", [["桨盘半径","m",0.4375,0.36,1],["位置","m",0.3390625,0.05,0.36],["条宽","m",0.028125,0.001,0.05],["桨尖速度","m/s",146.61,20,220],["入流速度","m/s",3.25,0,12],["弦长","m",0.038,0.01,0.1],["推力","N",12.2,1,60]], ([r, j, b, u, v, c, t], row) => {
+        const x = row("半径比", "", j/r, fmt`${j} ÷ ${r}`);
+        const y = row("条宽比", "", b/r, fmt`${b} ÷ ${r}`);
+        const z = row("入流比", "", v/u, fmt`${v} ÷ ${u}`);
+        const s = row("两片实度", "", 2*c/(pi*r), fmt`2 × ${c} ÷ (π × ${r})`);
+        const f = row("标准力", "N", 1.225*pi*r**2*u**2, fmt`1.225 × π × ${r}² × ${u}²`);
+        const k = row("推力系数", "", t/f, fmt`${t} ÷ ${f}`);
+    }, 5, {"08":0,"09":1,"10":2,"11":3});
+    // 两条环带公式如何消去单位
+    exercise("15.13", [["半径比","",0.775,0.1,1],["桨距","rad",0.050478,0,0.15],["实度","",0.055295,0.02,0.2],["升力斜率","rad⁻¹",4.19447,2,7],["条宽比","",0.064286,0.01,0.1]], ([x, t, s, a, b], row) => {
+        const k = row("配方系数", "", s*a/16, fmt`${s} × ${a} ÷ 16`);
+        const l = row("平衡入流比", "", sqrt(k**2+2*k*t*x)-k, fmt`√(${k}² + 2 × ${k} × ${t} × ${x}) − ${k}`);
+        const f = row("叶素法推力系数", "", s*a/2*(t*x**2-l*x)*b, fmt`${s} × ${a} ÷ 2 × (${t} × ${x}² − ${l} × ${x}) × ${b}`);
+        const g = row("动量法推力系数", "", 4*l**2*x*b, fmt`4 × ${l}² × ${x} × ${b}`);
+    }, 2, {"13":2,"14":3});
+    // 联立两式求局部入流
+    exercise("15.s16", [["实度","",0.055295,0.01,0.15],["升力斜率","rad⁻¹",4.19447,2,7],["桨距","rad",0.050478,0,0.16],["半径比","",0.775,0.1,1]], ([s, a, t, x], row) => {
+        const k = row("配方系数", "", s*a/16, fmt`${s} × ${a} ÷ 16`);
+        const b = row("根号内", "", k**2+2*k*t*x, fmt`${k}² + 2 × ${k} × ${t} × ${x}`);
+        const l = row("平衡入流比", "", sqrt(b)-k, fmt`√(${b}) − ${k}`);
+    }, 2, {"16":0});
+    // 从均匀入流反推扭转
+    exercise("15.s23", [["基准半径比","",0.75,0.1,1],["基准桨距","°",4,1,10],["目标半径比","",0.5,0.1,1]], ([a, t, x], row) => {
+        const k = row("不变的乘积", "°", a*t, fmt`${a} × ${t}`);
+        const y = row("所需桨距", "°", k/x, fmt`${k} ÷ ${x}`);
+    }, 1, {});
+    // 第九个环带的手算
+    exercise("15.18", [["环带序号","",9,1,12,1],["升力斜率","rad⁻¹",4.19447,2,7],["桨距","rad",0.050478,0,0.15],["实度","",0.055295,0.01,0.15],["转速","RPM",3200,800,5000]], ([j, a, t, s, n], row) => {
+        const b = row("条宽", "m", (0.4375-0.1)/12, fmt`(0.4375 − 0.1) ÷ 12`);
+        const r = row("中点半径", "m", 0.1+(j-0.5)*b, fmt`0.1 + (${j} − 0.5) × ${b}`);
+        const x = row("半径比", "", r/0.4375, fmt`${r} ÷ 0.4375`);
+        const k = row("配方系数", "", s*a/16, fmt`${s} × ${a} ÷ 16`);
+        const l = row("入流比", "", sqrt(k**2+2*k*t*x)-k, fmt`√(${k}² + 2 × ${k} × ${t} × ${x}) − ${k}`);
+        const u = row("尖速", "m/s", n*pi/30*0.4375, fmt`${n} × π ÷ 30 × 0.4375`);
+        const v = row("诱导速度", "m/s", l*u, fmt`${l} × ${u}`);
+    }, 6, {"21":2,"22":3,"23":4});
+    // 逐环求和与全盘配平
+    exercise("15.25", [["转速","RPM",3200,1000,4500],["总距","°",2.89217,1.5,5],["密度","kg/m³",1.225,0.6,1.5]], ([n, t, d], row) => {
+        const o = row("角速度", "rad/s", n*pi/30, fmt`${n} × π ÷ 30`);
+        const k = row("配方系数", "", 0.055295*4.19447/16, fmt`0.055295 × 4.19447 ÷ 16`);
+        const l = row("第九环入流比", "", sqrt(k**2+2*k*rad(t)*0.775)-k, fmt`√(${k}² + 2 × ${k} × 转弧度(${t}) × 0.775) − ${k}`);
+        const v = row("第九环入流", "m/s", l*o*0.4375, fmt`${l} × ${o} × 0.4375`);
+        const b = row("第九环推力", "N", 4*pi*d*v**2*0.3390625*0.028125, fmt`4 × π × ${d} × ${v}² × 0.3390625 × 0.028125`);
+        const f = row("逐环总推力", "N", rings(o,t,d), fmt`逐环求和(${o}, ${t}, ${d})`);
+        const u = row("统一入流", "m/s", balance(o,t,d), fmt`全盘平衡解(${o}, ${t}, ${d})`);
+        const g = row("全盘平衡推力", "N", 2*d*pi*0.4375**2*u**2, fmt`2 × ${d} × π × 0.4375² × ${u}²`);
+    }, 5, {"25":5,"26":6,"27":7});
+    // 涡丝的速度为何随距离减小
+    exercise("16.s01", [["环量","m²/s",0.2,-1,1],["离涡心距离","m",0.05,0,0.5]], ([g, d], row) => {
+        const c = row("圆周长", "m", 2*pi*d, fmt`2 × π × ${d}`);
+        const v = row("环绕速率", "m/s", abs(g)/c, fmt`绝对值(${g}) ÷ ${c}`);
+    }, 1, {});
+    // 网格加密要多算多少次
+    exercise("16.s05", [["径向段数","",12,2,64,1],["方位数","",8,2,64,1],["加密后每向点数","",32,4,128,1]], ([r, p, n], row) => {
+        const c = row("原网格点数", "", r*p, fmt`${r} × ${p}`);
+        const d = row("新网格点数", "", n**2, fmt`${n}²`);
+        const f = row("计算量倍率", "", d/c, fmt`${d} ÷ ${c}`);
+    }, 2, {});
+    // 从追赶目标到指数解
+    exercise("17.s01", [["初值","m/s",2,-5,10],["目标","m/s",6,-5,15],["时间常数","ms",20,1,100],["经过时间","ms",20,0,200]], ([u, v, k, t], row) => {
+        const r = row("初始变化率", "m/s²", (v-u)*1000/k, fmt`(${v} − ${u}) × 1000 ÷ ${k}`);
+        const a = row("剩余比例", "", exp(-t/k), fmt`exp( − ${t} ÷ ${k})`);
+        const b = row("新诱导速度", "m/s", v+(u-v)*a, fmt`${v} + (${u} − ${v}) × ${a}`);
+    }, 2, {"01":0});
+    // 从平均入流到倾斜分布
+    exercise("17.s12", [["半径比","",0.5,0,1],["方位角","°",0,0,360],["平均入流比","",0.02,0,0.08],["余弦幅值","",0.004,-0.03,0.03],["正弦幅值","",-0.002,-0.03,0.03]], ([x, p, a, b, c], row) => {
+        const u = row("余弦项", "", x*b*cosd(p), fmt`${x} × ${b} × cos°(${p})`);
+        const v = row("正弦项", "", x*c*sind(p), fmt`${x} × ${c} × sin°(${p})`);
+        const l = row("局部入流比", "", a+u+v, fmt`${a} + ${u} + ${v}`);
+    }, 2, {});
+    // 高度比和功率变化
+    exercise("17.s15", [["离地高度","m",0.4,0,2],["桨盘半径","m",0.4,0.1,1],["原总功率","W",100,10,500],["诱导占比","%",25,0,100],["假定入流降幅","%",10,0,60]], ([h, r, p, c, d], row) => {
+        const z = row("相对高度", "", h/r, fmt`${h} ÷ ${r}`);
+        const a = row("原诱导功率", "W", p*c/100, fmt`${p} × ${c} ÷ 100`);
+        const v = row("减少功率", "W", a*d/100, fmt`${a} × ${d} ÷ 100`);
+        const q = row("新总功率", "W", p-v, fmt`${p} − ${v}`);
+    }, 0, {});
+    // 为什么最高点在四分之一圈
+    exercise("18.s01", [["方位角","°",90,0,360],["平均挥舞角","°",3,-3,8],["余弦幅值","°",0,-6,6],["正弦幅值","°",2,-6,6]], ([p, b, c, s], row) => {
+        const x = row("余弦项", "°", c*cosd(p), fmt`${c} × cos°(${p})`);
+        const y = row("正弦项", "°", s*sind(p), fmt`${s} × sin°(${p})`);
+        const v = row("挥舞角", "°", b+x+y, fmt`${b} + ${x} + ${y}`);
+    }, 2, {});
+    // 挥舞为何存在相位差
+    exercise("18.s10", [["挥舞惯量","kg·m²",0.002,0.001,0.01],["角速度","rad/s",200,50,400],["等效刚度","N·m/rad",80,1,250],["阻尼","N·m·s/rad",0.02,0.001,0.1],["激励幅值","N·m",0.4,0,1]], ([i, o, k, c, m], row) => {
+        const f = row("惯性项系数", "N·m/rad", i*o**2, fmt`${i} × ${o}²`);
+        const a = row("同相项", "", k-f, fmt`${k} − ${f}`);
+        const b = row("正交项", "", c*o, fmt`${c} × ${o}`);
+        const p = row("滞后角", "°", angle(b,a), fmt`atan2°(${b}, ${a})`);
+        const x = row("响应幅值", "rad", m/sqrt(a**2+b**2), fmt`${m} ÷ √(${a}² + ${b}²)`);
+    }, 3, {"06":0});
+    // 洛克数衡量什么
+    exercise("18.07", [["密度","kg/m³",1.225,0.5,2],["升力斜率","rad⁻¹",5.7,2,7],["弦长","m",0.038,0.01,0.1],["桨盘半径","m",0.4375,0.15,0.8],["挥舞惯量","kg·m²",0.002,0.001,0.02]], ([d, a, c, r, i], row) => {
+        const b = row("气动尺度", "kg·m²", d*a*c*r**4, fmt`${d} × ${a} × ${c} × ${r}⁴`);
+        const g = row("洛克数", "", b/i, fmt`${b} ÷ ${i}`);
+    }, 1, {});
+    // 前行侧和后行侧的速度
+    exercise("19.01", [["角速度","rad/s",335.1,100,500],["半径","m",0.4375,0.2,1],["前飞速度","m/s",20,0,60],["取样半径比","",0.75,0.1,1],["方位角","°",90,0,360]], ([o, r, v, x, p], row) => {
+        const u = row("桨尖速度", "m/s", o*r, fmt`${o} × ${r}`);
+        const m = row("前进比", "", v/u, fmt`${v} ÷ ${u}`);
+        const b = row("取样半径", "m", x*r, fmt`${x} × ${r}`);
+        const k = row("切向速比", "", x-m*sind(p), fmt`${x} − ${m} × sin°(${p})`);
+        const t = row("当地切向速度", "m/s", u*k, fmt`${u} × ${k}`);
+        const f = row("正前行速度", "m/s", u*x+v, fmt`${u} × ${x} + ${v}`);
+        const g = row("正后行速度", "m/s", u*x-v, fmt`${u} × ${x} − ${v}`);
+        const q = row("动压比", "", (f/g)**2, fmt`(${f} ÷ ${g})²`);
+    }, 4, {"09":0,"01":1,"10":1,"02":2,"05":3,"06":5,"07":6});
+    // 反流从哪里开始
+    exercise("19.11", [["前飞速度","m/s",40,0,70],["角速度","rad/s",335.1,150,500],["半径","m",0.4375,0.25,1],["桨根半径","m",0.1,0,0.2]], ([v, o, r, h], row) => {
+        const m = row("前进比", "", v/(o*r), fmt`${v} ÷ (${o} × ${r})`);
+        const x = row("根部半径比", "", h/r, fmt`${h} ÷ ${r}`);
+        const b = row("反流边界半径", "m", v/o, fmt`${v} ÷ ${o}`);
+        const z = row("反流段长度", "m", max(0,min(r,b)-h), fmt`max(0, min(${r}, ${b}) − ${h})`);
+    }, 2, {"14":0,"12":1,"15":2});
+    // 前行桨尖的马赫数
+    exercise("19.16", [["桨尖速率","m/s",146.6,50,240],["前飞速率","m/s",40,0,100],["声速","m/s",340,280,380]], ([u, v, a], row) => {
+        const b = row("前行侧速率", "m/s", u+v, fmt`${u} + ${v}`);
+        const m = row("马赫数", "", b/a, fmt`${b} ÷ ${a}`);
+    }, 1, {});
+    // 尾臂怎样改变抗扭功率
+    exercise("20.01", [["主轴矩","N·m",0.616,0.1,3],["原尾臂","m",0.54,0.1,1],["尾臂倍率","",0.5,0.2,2]], ([q, l, k], row) => {
+        const f = row("原尾力大小", "N", q/l, fmt`${q} ÷ ${l}`);
+        const t = row("新尾力大小", "N", q/(l*k), fmt`${q} ÷ (${l} × ${k})`);
+        const a = row("功率倍率", "", (t/f)**1.5, fmt`(${t} ÷ ${f})^1.5`);
+    }, 0, {});
+    // 抗扭为何需要倾斜
+    exercise("20.03", [["重量","N",12.258,1,50],["尾力大小","N",1.14,0,8]], ([w, f], row) => {
+        const b = row("主推力平方", "N²", w**2-f**2, fmt`${w}² − ${f}²`);
+        const t = row("主推力", "N", sqrt(b), fmt`√(${b})`);
+        const a = row("倾角", "°", angle(f,t), fmt`atan2°(${f}, ${t})`);
+    }, 2, {"03":1,"04":2});
+    // 能量与转速升降
+    exercise("20.s07", [["转动惯量","kg·m²",0.003,0.001,0.015],["角速度","rad/s",200,0,500],["电机转矩","N·m",0,0,1],["气动负载","N·m",-0.12,-1,1],["机械损耗","N·m",0.03,0,0.2]], ([i, o, m, q, l], row) => {
+        const e = row("储能", "J", i*o**2/2, fmt`${i} × ${o}² ÷ 2`);
+        const n = row("净转矩", "N·m", m-q-l, fmt`${m} − ${q} − ${l}`);
+        const a = row("角加速度", "rad/s²", n/i, fmt`${n} ÷ ${i}`);
+    }, 2, {"05":0});
+    // 从半径算悬停功率
+    exercise("20.08", [["半径","m",0.5,0.2,1],["推力","N",15,0.1,50],["密度","kg/m³",1.2,0.5,2],["角速度","rad/s",200,50,500]], ([r, t, d, o], row) => {
+        const u = row("尖速", "m/s", o*r, fmt`${o} × ${r}`);
+        const a = row("桨盘面积", "m²", pi*r**2, fmt`π × ${r}²`);
+        const v = row("诱导速度", "m/s", sqrt(t/(2*d*a)), fmt`√(${t} ÷ (2 × ${d} × ${a}))`);
+        const p = row("诱导功率", "W", t*v, fmt`${t} × ${v}`);
+    }, 3, {"09":0,"12":1,"13":2});
+    // 同样的桨距为何攻角不同
+    exercise("20.15", [["角速度","rad/s",200,20,500],["外侧半径","m",0.4,0.3,0.6],["内侧半径","m",0.2,0.05,0.3],["入流","m/s",2.821,0,12],["桨距","°",6,0,18]], ([o, x, y, v, t], row) => {
+        const u = row("外侧切向速度", "m/s", o*x, fmt`${o} × ${x}`);
+        const a = row("外侧入流角", "°", angle(v,u), fmt`atan2°(${v}, ${u})`);
+        const b = row("外侧攻角", "°", t-a, fmt`${t} − ${a}`);
+        const w = row("内侧切向速度", "m/s", o*y, fmt`${o} × ${y}`);
+        const c = row("内侧入流角", "°", angle(v,w), fmt`atan2°(${v}, ${w})`);
+        const e = row("内侧攻角", "°", t-c, fmt`${t} − ${c}`);
+    }, 5, {"15":0,"16":1,"17":2,"18":3,"19":4});
+    // 从轴输入反算尾推力
+    exercise("20.21", [["主轴功率","W",100,0,600],["角速度","rad/s",200,20,500],["尾臂","m",0.5,0.1,1]], ([p, o, l], row) => {
+        const q = row("主轴转矩", "N·m", p/o, fmt`${p} ÷ ${o}`);
+        const f = row("所需侧力", "N", q/l, fmt`${q} ÷ ${l}`);
+    }, 0, {});
+    // 合成和限制数值
+    exercise("21.s01", [["分量X","",3,-10,10],["分量Z","",4,-10,10],["上限","",4,1,10]], ([x, z, l], row) => {
+        const v = row("合成长度", "", sqrt(x**2+z**2), fmt`√(${x}² + ${z}²)`);
+        const a = row("限幅后", "", min(max(1,v),l), fmt`min(max(1, ${v}), ${l})`);
+    }, 1, {});
+    // 四元数为什么用半角
+    exercise("21.s06", [["绕X转角","°",90,-360,360]], ([a], row) => {
+        const h = row("半角", "°", a/2, fmt`${a} ÷ 2`);
+        const x = row("四元数X", "", sind(h), fmt`sin°(${h})`);
+        const w = row("四元数W", "", cosd(h), fmt`cos°(${h})`);
+        const r = row("长度平方", "", x**2+w**2, fmt`${x}² + ${w}²`);
+    }, 1, {});
+    // 世界速度变成机体空速
+    exercise("21.s14", [["地速X","m/s",10,-20,30],["风速X","m/s",4,-15,15],["地速Y","m/s",2,-10,10],["风速Z","m/s",-8,-10,10],["绕X角度","°",90,-180,180]], ([x, w, y, z, a], row) => {
+        const u = row("机体空速X", "m/s", x-w, fmt`${x} − ${w}`);
+        const b = row("世界空速Z", "m/s", -z, fmt`−${z}`);
+        const v = row("机体空速Y", "m/s", y*cosd(a)+b*sind(a), fmt`${y} × cos°(${a}) + ${b} × sin°(${a})`);
+        const c = row("机体空速Z", "m/s", b*cosd(a)-y*sind(a), fmt`${b} × cos°(${a}) − ${y} × sin°(${a})`);
+        const m = row("空速大小", "m/s", sqrt(u**2+v**2+c**2), fmt`√(${u}² + ${v}² + ${c}²)`);
+    }, 2, {});
+    // 桨盘法线如何归一化
+    exercise("21.03", [["桨盘俯仰","°",30,-45,45],["桨盘横滚","°",0,-45,45]], ([p, r], row) => {
+        const a = row("侧向项X", "", sind(p), fmt`sin°(${p})`);
+        const b = row("侧向项Z", "", sind(r), fmt`sin°(${r})`);
+        const l = row("原长度", "", sqrt(a**2+1+b**2), fmt`√(${a}² + 1 + ${b}²)`);
+        const x = row("单位法线X", "", a/l, fmt`${a} ÷ ${l}`);
+        const y = row("单位法线Y", "", 1/l, fmt`1 ÷ ${l}`);
+        const z = row("单位法线Z", "", b/l, fmt`${b} ÷ ${l}`);
+    }, 4, {});
+    // 从三维空速分出两个方向
+    exercise("21.04", [["地速X","m/s",10,-30,30],["风速X","m/s",4,-15,15],["地速Y","m/s",2,-10,10],["风速Z","m/s",-8,-15,15],["法线向X倾角","°",0,-60,60]], ([x, w, y, b, a], row) => {
+        const u = row("空速X", "m/s", x-w, fmt`${x} − ${w}`);
+        const z = row("空速Z", "m/s", -b, fmt`−${b}`);
+        const n = row("法向空速", "m/s", u*sind(a)+y*cosd(a), fmt`${u} × sin°(${a}) + ${y} × cos°(${a})`);
+        const c = row("盘内分量X", "m/s", u-n*sind(a), fmt`${u} − ${n} × sin°(${a})`);
+        const d = row("盘内分量Y", "m/s", y-n*cosd(a), fmt`${y} − ${n} × cos°(${a})`);
+        const v = row("盘内速率", "m/s", sqrt(c**2+d**2+z**2), fmt`√(${c}² + ${d}² + ${z}²)`);
+    }, 5, {"04":2,"09":2,"05":3,"08":3});
+    // 逆风增加多少盘内空速
+    exercise("21.s35", [["地速X","m/s",10,-20,30],["风速X","m/s",-4,-15,15],["风速Z","m/s",-8,-15,15]], ([x, w, b], row) => {
+        const u = row("空速X", "m/s", x-w, fmt`${x} − ${w}`);
+        const z = row("空速Z", "m/s", -b, fmt`−${b}`);
+        const v = row("盘内速率", "m/s", sqrt(u**2+z**2), fmt`√(${u}² + ${z}²)`);
+    }, 2, {});
+    // 转速、机身偏航和弧度
+    exercise("21.s39", [["主轴转速","RPM",3200,0,5000],["偏航角速度","rad/s",2,-10,10],["半径","m",0.3,0,1],["角度","°",6,-90,90]], ([n, y, r, a], row) => {
+        const o = row("角速度", "rad/s", n*pi/30, fmt`${n} × π ÷ 30`);
+        const b = row("气动角速度", "rad/s", max(0,o-y), fmt`max(0, ${o} − ${y})`);
+        const v = row("切向速度", "m/s", b*r, fmt`${b} × ${r}`);
+        const t = row("弧度", "rad", rad(a), fmt`转弧度(${a})`);
+    }, 0, {"12":0,"13":3});
+    // 推力方向与下洗符号
+    exercise("21.14", [["主推力","N",12,-30,30],["法线向X倾角","°",0,-60,60],["法向空速","m/s",2,-10,15],["诱导速度","m/s",3,-10,10]], ([t, a, n, v], row) => {
+        const x = row("主推力X", "N", t*sind(a), fmt`${t} × sin°(${a})`);
+        const y = row("主推力Y", "N", t*cosd(a), fmt`${t} × cos°(${a})`);
+        const b = row("下洗Y", "m/s", -v*cosd(a), fmt`−${v} × cos°(${a})`);
+        const u = row("轴向来流", "m/s", n+v, fmt`${n} + ${v}`);
+    }, 3, {"14":1});
+    // 强度怎样变成风速
+    exercise("21.s57", [["风场强度","",55,10,100,1]], ([i], row) => {
+        const t = row("区间比例", "", (i-10)/90, fmt`(${i} − 10) ÷ 90`);
+        const s = row("中间值", "", 2.6+9.4*t, fmt`2.6 + 9.4 × ${t}`);
+        const v = row("最大风速", "m/s", 0.836*s**1.5, fmt`0.836 × ${s}^1.5`);
+    }, 2, {"16":1});
+    // 为什么网格点要加半格
+    exercise("22a.s01", [["外半径","m",0.4375,0.25,1],["桨根","m",0.1,0,0.2],["径向段数","",12,1,40,1],["径向编号","",8,0,39,1],["方位数","",8,1,40,1],["方位编号","",0,0,39,1]], ([r, h, n, j, m, k], row) => {
+        const d = row("条宽", "m", (r-h)/n, fmt`(${r} − ${h}) ÷ ${n}`);
+        const i = row("有效径向编号", "", min(j,n-1), fmt`min(${j}, ${n} − 1)`);
+        const x = row("中点半径", "m", h+(i+0.5)*d, fmt`${h} + (${i} + 0.5) × ${d}`);
+        const b = row("有效方位编号", "", min(k,m-1), fmt`min(${k}, ${m} − 1)`);
+        const p = row("方位角", "rad", 2*pi*(b+0.5)/m, fmt`2 × π × (${b} + 0.5) ÷ ${m}`);
+        const a = row("方位角", "°", deg(p), fmt`转度数(${p})`);
+    }, 2, {"01":0,"02":2,"03":4});
+    // 速度投影与角度回绕
+    exercise("22a.04", [["旋转分量","m/s",110,0,180],["盘内X","m/s",20,-50,50],["盘内Z","m/s",0,-50,50],["方位角","°",90,0,360],["法向速度","m/s",2,-10,20],["诱导速度","m/s",3,-10,10],["桨距角","°",6,-25,25]], ([u, x, z, p, y, v, t], row) => {
+        const b = row("切向速度", "m/s", u-x*sind(p)+z*cosd(p), fmt`${u} − ${x} × sin°(${p}) + ${z} × cos°(${p})`);
+        const c = row("轴向速度", "m/s", y+v, fmt`${y} + ${v}`);
+        const f = row("入流角", "°", angle(c,b), fmt`atan2°(${c}, ${b})`);
+        const g = row("原始角差", "°", t-f, fmt`${t} − ${f}`);
+        const a = row("折回攻角", "°", angle(sind(g),cosd(g)), fmt`atan2°(sin°(${g}), cos°(${g}))`);
+    }, 4, {"04":0,"05":1,"06":2});
+    // 从局部速率到动压比
+    exercise("22a.s19", [["桨尖速度","m/s",146.6,90,250],["半径比","",0.75,0.1,1],["盘内速度","m/s",20,0,60],["轴向速度","m/s",0,-20,20],["密度","kg/m³",1.225,0.5,2]], ([u, x, v, a, d], row) => {
+        const b = row("旋转速率", "m/s", u*x, fmt`${u} × ${x}`);
+        const f = row("前行动压", "Pa", d*((b+v)**2+a**2)/2, fmt`${d} × ((${b} + ${v})² + ${a}²) ÷ 2`);
+        const g = row("后行动压", "Pa", d*((b-v)**2+a**2)/2, fmt`${d} × ((${b} − ${v})² + ${a}²) ÷ 2`);
+        const q = row("动压比", "", f/g, fmt`${f} ÷ ${g}`);
+    }, 3, {"08":0,"11":1});
+    // 小攻角线性区怎样选
+    exercise("22a.s26", [["攻角","rad",-0.05,-0.4,0.4],["原始斜率","rad⁻¹",5.7,2,7],["幅值上限","",1.2,0.5,2],["总距增益","",880,100,1500]], ([t, a, m, g], row) => {
+        const b = row("线性幅值", "", a*abs(t), fmt`${a} × 绝对值(${t})`);
+        const k = row("拐点", "", m*0.9, fmt`${m} × 0.9`);
+        const v = row("增益比", "", g/1195.8599, fmt`${g} ÷ 1195.8599`);
+        const s = row("超出量", "", max(0,b-k), fmt`max(0, ${b} − ${k})`);
+        const c = row("软限幅后", "", k+(m-k)*tanh(s/(m-k)), fmt`${k} + (${m} − ${k}) × tanh(${s} ÷ (${m} − ${k}))`);
+        const l = row("升力系数", "", v*sign(t)*min(b,c), fmt`${v} × 符号(${t}) × min(${b}, ${c})`);
+    }, 5, {"12":0,"13":1,"14":2});
+    // 超过拐点怎样平滑限幅
+    exercise("22a.17", [["线性幅值","",1.2,0,2],["幅值上限","",1.2,0.5,2],["增益比","",0.736,0.1,1.5]], ([b, m, g], row) => {
+        const k = row("拐点", "", m*0.9, fmt`${m} × 0.9`);
+        const r = row("剩余空间", "", m-k, fmt`${m} − ${k}`);
+        const v = row("过渡比例", "", tanh(max(0,b-k)/r), fmt`tanh(max(0, ${b} − ${k}) ÷ ${r})`);
+        const c = row("正攻角升力系数", "", g*min(b,k+r*v), fmt`${g} × min(${b}, ${k} + ${r} × ${v})`);
+    }, 3, {});
+    // 升力变号为何阻力不反向
+    exercise("22a.19", [["缩放前升力系数","",0.6794658516,-1.7,1.7],["总距增益","",880,100,1500],["基础型阻","",0.0105,0,0.05]], ([a, g, d], row) => {
+        const v = row("增益比", "", g/1195.8599, fmt`${g} ÷ 1195.8599`);
+        const l = row("升力系数", "", a*v, fmt`${a} × ${v}`);
+        const k = row("附加项", "", 0.018*l**2, fmt`0.018 × ${l}²`);
+        const c = row("阻力系数", "", d+k, fmt`${d} + ${k}`);
+    }, 3, {"20":0,"21":1});
+    // 低转速分支如何过渡
+    exercise("22a.22", [["旋翼角速度","rad/s",4,0,60],["攻角","rad",0.33,-0.6,0.6],["示例上限","",1.2,0.5,2]], ([o, t, m], row) => {
+        const b = row("硬限幅", "", min(m,max(-m,5.7*t)), fmt`min(${m}, max( − ${m}, 5.7 × ${t}))`);
+        const x = row("角度权重", "", clip((abs(t)-0.22)/0.22), fmt`限至0～1((绝对值(${t}) − 0.22) ÷ 0.22)`);
+        const c = row("双角项", "", 1.1*sin(2*t), fmt`1.1 × sin(2 × ${t})`);
+        const l = row("低速表升力系数", "", b*(1-x)+x*c, fmt`${b} × (1 − ${x}) + ${x} × ${c}`);
+        const d = row("额外阻力项", "", 1.25*sin(t)**2, fmt`1.25 × sin(${t})²`);
+        const g = row("常规分支权重", "", smooth((o-5)/35), fmt`平滑权重((${o} − 5) ÷ 35)`);
+    }, 3, {"22":5,"23":5});
+    // 平滑权重为何是三次式
+    exercise("22a.24", [["角速度","rad/s",22.5,0,60],["低速载荷","N",2,0,20],["常规载荷","N",6,0,20]], ([o, a, b], row) => {
+        const t = row("过渡位置", "", clip((o-5)/35), fmt`限至0～1((${o} − 5) ÷ 35)`);
+        const s = row("平滑权重", "", t**2*(3-2*t), fmt`${t}² × (3 − 2 × ${t})`);
+        const v = row("混合载荷", "N", a*(1-s)+b*s, fmt`${a} × (1 − ${s}) + ${b} × ${s}`);
+    }, 1, {});
+    // 从配置还原有效斜率
+    exercise("22a.s55", [["初始斜率","rad⁻¹",5.7,2,7],["标定增益","",880,100,1500],["攻角","°",4,-8,8]], ([a, g, t], row) => {
+        const k = row("增益比", "", g/1195.859898818923, fmt`${g} ÷ 1195.859898818923`);
+        const b = row("有效斜率", "rad⁻¹", k*a, fmt`${k} × ${a}`);
+        const r = row("攻角", "rad", rad(t), fmt`转弧度(${t})`);
+        const c = row("升力系数", "", b*r, fmt`${b} × ${r}`);
+    }, 3, {"25":1});
+    // 每个采样点代表几片桨
+    exercise("22a.27", [["动压","Pa",7912,0,15000],["弦长","m",0.038,0.01,0.1],["条宽","m",0.028125,0.005,0.1],["叶片数","",2,1,5,1],["方位数","",8,1,32,1],["半径比","",0.775,0.1,1],["升力系数","",0.10549,-1,1],["阻力系数","",0.0107,0,0.2]], ([q, c, w, b, n, x, l, d], row) => {
+        const h = row("单点权重", "N", q*c*w*b/n, fmt`${q} × ${c} × ${w} × ${b} ÷ ${n}`);
+        const k = row("桨尖因子", "", 1-0.25*x**8, fmt`1 − 0.25 × ${x}⁸`);
+        const a = row("单点升力", "N", h*l*k, fmt`${h} × ${l} × ${k}`);
+        const e = row("单点阻力", "N", h*d, fmt`${h} × ${d}`);
+    }, 2, {"27":0,"28":2,"29":3});
+    // 同一对力的三种投影
+    exercise("22a.30", [["升力","N",2,-4,4],["阻力","N",0.2,0,1],["入流角","°",30,-45,45],["半径","m",0.3,0.1,1],["投影倍率","",0.15,0,1],["方位角","°",90,0,360]], ([l, d, p, r, f, a], row) => {
+        const t = row("轴向推力", "N", l*cosd(p)-d*sind(p), fmt`${l} × cos°(${p}) − ${d} × sin°(${p})`);
+        const q = row("轴矩", "N·m", r*(l*sind(p)+d*cosd(p)), fmt`${r} × (${l} × sin°(${p}) + ${d} × cos°(${p}))`);
+        const j = row("盘内力标量", "N", d*cosd(p)+f*l*sind(p), fmt`${d} × cos°(${p}) + ${f} × ${l} × sin°(${p})`);
+        const x = row("盘内力X", "N", j*sind(a), fmt`${j} × sin°(${a})`);
+        const z = row("盘内力Z", "N", -j*cosd(a), fmt`−${j} × cos°(${a})`);
+    }, 0, {"30":0,"31":1,"32":2,"33":3,"34":4});
+    // 从局部力矩看功率
+    exercise("22a.s67", [["切向速率","m/s",100,50,200],["诱导速度","m/s",3,0,8],["升力","N",2,0,10],["型阻","N",0.02,0,0.5],["保留比例","",0.15,0,1]], ([u, v, l, d, f], row) => {
+        const s = row("正弦近似", "", v/u, fmt`${v} ÷ ${u}`);
+        const b = row("升力投影", "N", l*s, fmt`${l} × ${s}`);
+        const p = row("诱导功率", "W", u*b, fmt`${u} × ${b}`);
+        const q = row("型阻功率", "W", u*d, fmt`${u} × ${d}`);
+        const a = row("盘内保留量", "N", f*b, fmt`${f} × ${b}`);
+    }, 2, {"35":0,"37":4});
+    // 从配平输入复算第九格
+    exercise("22a.38", [["主轴转速","RPM",3200,600,4800],["径向编号","",8,0,11,1],["桨根半径","m",0.1,0,0.2],["诱导速度","m/s",2.8783,0,12],["总距","°",2.89217,-8,12],["法向速度","m/s",0,-10,10]], ([n, i, h, v, t, y], row) => {
+        const d = row("条宽", "m", (0.4375-h)/12, fmt`(0.4375 − ${h}) ÷ 12`);
+        const r = row("当地半径", "m", h+(i+0.5)*d, fmt`${h} + (${i} + 0.5) × ${d}`);
+        const u = row("切向速度", "m/s", n*pi*r/30, fmt`${n} × π × ${r} ÷ 30`);
+        const a = row("轴向速度", "m/s", y+v, fmt`${y} + ${v}`);
+        const p = row("入流角", "°", angle(a,u), fmt`atan2°(${a}, ${u})`);
+        const b = row("攻角", "°", t-p, fmt`${t} − ${p}`);
+        const c = row("攻角", "rad", rad(b), fmt`转弧度(${b})`);
+    }, 5, {"42":0,"43":1,"44":2,"45":3,"46":4});
+    // 把第九格角度换成升阻力
+    exercise("22a.48", [["主轴转速","RPM",3200,1300,4500],["径向编号","",8,0,11,1],["诱导速度","m/s",2.8783,0,8],["总距","°",2.89217,-5,10],["密度","kg/m³",1.225,0.5,2]], ([n, i, v, t, d], row) => {
+        const r = row("中点半径", "m", 0.1+(i+0.5)*0.028125, fmt`0.1 + (${i} + 0.5) × 0.028125`);
+        const u = row("切向速度", "m/s", n*pi*r/30, fmt`${n} × π × ${r} ÷ 30`);
+        const a = row("攻角", "rad", rad(t)-atan2(v,u), fmt`转弧度(${t}) − atan2(${v}, ${u})`);
+        const l = row("升力系数", "", lift(a), fmt`限幅升力系数(${a})`);
+        const c = row("阻力系数", "", 0.0105+0.018*l**2, fmt`0.0105 + 0.018 × ${l}²`);
+        const b = row("桨尖因子", "", 1-0.25*(r/0.4375)**8, fmt`1 − 0.25 × (${r} ÷ 0.4375)⁸`);
+        const q = row("动压", "Pa", d*(u**2+v**2)/2, fmt`${d} × (${u}² + ${v}²) ÷ 2`);
+        const h = row("权重", "N", q*0.038*0.028125*2/8, fmt`${q} × 0.038 × 0.028125 × 2 ÷ 8`);
+        const f = row("单点升力", "N", h*l*b, fmt`${h} × ${l} × ${b}`);
+        const g = row("单点阻力", "N", h*c, fmt`${h} × ${c}`);
+    }, 8, {"48":3,"49":4,"50":5,"51":6,"52":7,"53":8,"54":9});
+    // 从单点贡献到整盘求和
+    exercise("22a.55", [["转速","RPM",3200,1200,4600],["总距","°",2.89217,-6,10],["给定入流","m/s",2.8783,-8,12],["空气密度","kg/m³",1.225,0.6,1.6],["环带编号","",8,0,11,1]], ([n, t, v, d, j], row) => {
+        const o = row("角速度", "rad/s", n*pi/30, fmt`${n} × π ÷ 30`);
+        const r = row("取样半径", "m", 0.1+(j+0.5)*0.028125, fmt`0.1 + (${j} + 0.5) × 0.028125`);
+        const p = row("入流角", "°", angle(v,o*r), fmt`atan2°(${v}, ${o} × ${r})`);
+        const l = row("单点升力", "N", pointL(o,t,v,d,r), fmt`叶素升力(${o}, ${t}, ${v}, ${d}, ${r})`);
+        const b = row("单点阻力", "N", pointD(o,t,v,d,r), fmt`叶素阻力(${o}, ${t}, ${v}, ${d}, ${r})`);
+        const f = row("单点推力", "N", l*cosd(p)-b*sind(p), fmt`${l} × cos°(${p}) − ${b} × sin°(${p})`);
+        const q = row("单点轴矩", "N·m", r*(l*sind(p)+b*cosd(p)), fmt`${r} × (${l} × sin°(${p}) + ${b} × cos°(${p}))`);
+        const a = row("全盘推力", "N", thrust(o,t,v,d), fmt`整盘推力求和(${o}, ${t}, ${v}, ${d})`);
+        const c = row("全盘轴矩", "N·m", torque(o,t,v,d), fmt`整盘轴矩求和(${o}, ${t}, ${v}, ${d})`);
+    }, 7, {"55":5,"56":6,"57":7,"58":8});
+    // 冻结入流和网格收敛
+    exercise("22a.59", [["固定总距","°",6,-8,12],["诱导速度","m/s",2.8783,-8,12],["盘内速度","m/s",20,0,50],["径向分段","",12,2,40,1],["方位数","",8,2,40,1]], ([t, v, p, n, m], row) => {
+        const a = row("静止时代表攻角", "°", t-angle(v,110), fmt`${t} − atan2°(${v}, 110)`);
+        const s = row("静风推力", "N", thrust(3200*pi/30,t,v,1.225), fmt`整盘推力求和(3200 × π ÷ 30, ${t}, ${v}, 1.225)`);
+        const b = row("网格点数", "", n*m, fmt`${n} × ${m}`);
+        const f = row("当前网格推力", "N", grid(t,v,p,n,m), fmt`网格求和(${t}, ${v}, ${p}, ${n}, ${m})`);
+        const c = row("参照网格推力", "N", grid(t,v,p,32,32), fmt`网格求和(${t}, ${v}, ${p}, 32, 32)`);
+        const k = row("差值", "N", f-c, fmt`${f} − ${c}`);
+    }, 3, {"59":1});
+    // 反推力时轴矩为何同号
+    exercise("22a.61", [["总距","°",6,-12,12],["诱导速度","m/s",2.8783,-10,10],["旋翼转速","RPM",3200,1200,4500]], ([t, v, n], row) => {
+        const o = row("角速度", "rad/s", n*pi/30, fmt`${n} × π ÷ 30`);
+        const f = row("原推力", "N", thrust(o,t,v,1.225), fmt`整盘推力求和(${o}, ${t}, ${v}, 1.225)`);
+        const g = row("反转后推力", "N", thrust(o,-t,-v,1.225), fmt`整盘推力求和(${o},  − ${t},  − ${v}, 1.225)`);
+        const q = row("原转矩", "N·m", torque(o,t,v,1.225), fmt`整盘轴矩求和(${o}, ${t}, ${v}, 1.225)`);
+        const k = row("反转后转矩", "N·m", torque(o,-t,-v,1.225), fmt`整盘轴矩求和(${o},  − ${t},  − ${v}, 1.225)`);
+    }, 3, {});
+    // 先把负推力也换到同一坐标
+    exercise("22b.01", [["主推力","N",-10.8,-40,40],["法向速度","m/s",-3,-15,15],["盘内速度","m/s",0,0,30],["密度","kg/m³",1.2,0.5,2],["盘面积","m²",0.5,0.1,2]], ([t, n, p, d, a], row) => {
+        const h = row("悬停标尺", "m/s", sqrt(abs(t)/(2*d*a)), fmt`√(绝对值(${t}) ÷ (2 × ${d} × ${a}))`);
+        const x = row("轴向比", "", ratio(sign(t)*n,h), fmt`安全比值(符号(${t}) × ${n}, ${h})`);
+        const u = row("盘内比", "", ratio(p,h), fmt`安全比值(${p}, ${h})`);
+        const f = row("平衡比", "", flow(x,u), fmt`混合入流比(${x}, ${u})`);
+        const v = row("目标入流", "m/s", sign(t)*h*f, fmt`符号(${t}) × ${h} × ${f}`);
+    }, 4, {"01":0,"02":1,"03":2});
+    // 轴向分支的无量纲根
+    exercise("22b.s07", [["悬停速度","m/s",3,0.5,10],["爬升速度","m/s",3,0,20],["密度","kg/m³",1.2,0.5,2],["面积","m²",0.5,0.1,2]], ([h, n, d, a], row) => {
+        const x = row("爬升比", "", n/h, fmt`${n} ÷ ${h}`);
+        const f = row("诱导速度比", "", sqrt(x**2/4+1)-x/2, fmt`√(${x}² ÷ 4 + 1) − ${x} ÷ 2`);
+        const c = row("左边验算", "", f*(f+x), fmt`${f} × (${f} + ${x})`);
+        const v = row("诱导速度", "m/s", h*f, fmt`${h} × ${f}`);
+        const t = row("推力", "N", 2*d*a*v*(n+v), fmt`2 × ${d} × ${a} × ${v} × (${n} + ${v})`);
+    }, 1, {"06":2,"05":4});
+    // 下降区间如何接起来
+    exercise("22b.08", [["轴向速度比","",-3,-5,1],["悬停速度","m/s",3,0.5,12]], ([x, h], row) => {
+        const n = row("法向速度", "m/s", x*h, fmt`${x} × ${h}`);
+        const f = row("轴向入流比", "", axis(x), fmt`轴向分段值(${x})`);
+        const v = row("诱导速度", "m/s", h*f, fmt`${h} × ${f}`);
+    }, 1, {});
+    // 斜流迭代前的平滑量
+    exercise("22b.12", [["轴向比","",-0.4,-2,1],["盘内比","",1,0,4]], ([x, u], row) => {
+        const t = row("限幅位置", "", clip(-x/0.8), fmt`限至0～1( − ${x} ÷ 0.8)`);
+        const s = row("平滑权重", "", t**2*(3-2*t), fmt`${t}² × (3 − 2 × ${t})`);
+        const d = row("斜流平滑量", "", 0.65*s, fmt`0.65 × ${s}`);
+        const v = row("斜流权重", "", blend(x,u), fmt`斜流占比(${x}, ${u})`);
+    }, 2, {"13":1,"12":3});
+    // 手推一次斜流迭代
+    exercise("22b.15", [["轴向比","",-0.4,-3,2],["盘内比","",1,0,6],["悬停速度","m/s",3,0.5,10]], ([x, u, h], row) => {
+        const d = row("下降平滑量", "", 0.65*smooth(-x/0.8), fmt`0.65 × 平滑权重( − ${x} ÷ 0.8)`);
+        const y = row("初猜", "", 1/sqrt(1+u**2), fmt`1 ÷ √(1 + ${u}²)`);
+        const b = row("根号内", "", u**2+(x+y)**2+d**2+0.000001, fmt`${u}² + (${x} + ${y})² + ${d}² + 0.000001`);
+        const v = row("首次迭代", "", 0.6*y+0.4/sqrt(b), fmt`0.6 × ${y} + 0.4 ÷ √(${b})`);
+        const j = row("第14次结果", "", iterate(x,u), fmt`迭代14次(${x}, ${u})`);
+        const w = row("斜流权重", "", blend(x,u), fmt`斜流占比(${x}, ${u})`);
+        const f = row("平衡入流", "m/s", h*flow(x,u), fmt`${h} × 混合入流比(${x}, ${u})`);
+    }, 3, {"15":1,"16":3,"18":6});
+    // 旧尾流怎样投到新桨盘
+    exercise("22b.19", [["旧下洗速度","m/s",3,-12,12],["法线偏转","°",36.87,-180,180]], ([v, x], row) => {
+        const a = row("法向投影", "m/s", -v*cosd(x), fmt`−${v} × cos°(${x})`);
+        const b = row("当前诱导速度", "m/s", -a, fmt`−${a}`);
+    }, 1, {});
+    // 一步滞后如何更新
+    exercise("22b.20", [["旧入流","m/s",2,-10,10],["目标","m/s",6,-15,15],["时间常数","ms",20,1,100],["步长","ms",2,0,50]], ([u, v, k, t], row) => {
+        const a = row("余量比例", "", exp(-t/k), fmt`exp( − ${t} ÷ ${k})`);
+        const w = row("新入流", "m/s", v+(u-v)*a, fmt`${v} + (${u} − ${v}) × ${a}`);
+    }, 1, {});
+    // 配平的时间常数从哪来
+    exercise("22b.21", [["气动角速度","rad/s",335.1,0,500],["半径","m",0.4375,0.2,1],["盘内速度","m/s",0,0,40],["穿盘速度","m/s",2.8783,-10,20],["有效斜率","rad⁻¹",4.19447,2,7],["实度","",0.055295,0.01,0.15]], ([o, r, p, v, a, b], row) => {
+        const s = row("保护后角速度", "rad/s", max(o,40), fmt`max(${o}, 40)`);
+        const l = row("合成速度比", "", max(sqrt(p**2+v**2)/(s*r),0.01), fmt`max(√(${p}² + ${v}²) ÷ (${s} × ${r}), 0.01)`);
+        const f = row("响应率尺度", "s⁻¹", s*(4*l+0.25*a*b), fmt`${s} × (4 × ${l} + 0.25 × ${a} × ${b})`);
+        const t = row("时间常数", "ms", 849/f, fmt`849 ÷ ${f}`);
+    }, 3, {"21":0,"22":1});
+    // 从地面高度算经验修正
+    exercise("22b.s55", [["高度","m",0.22,0,1],["半径","m",0.4,0.1,1],["向上权重","",1,0,1]], ([h, r, b], row) => {
+        const z = row("高度比", "", h/r, fmt`${h} ÷ ${r}`);
+        const a = row("远项", "", smooth(1-z/1.55)/(4*max(z,0.55))**2, fmt`平滑权重(1 − ${z} ÷ 1.55) ÷ (4 × max(${z}, 0.55))²`);
+        const c = row("近项", "", 0.14*smooth(1-z/0.22)**2, fmt`0.14 × 平滑权重(1 − ${z} ÷ 0.22)²`);
+        const e = row("地效量", "", b*(a+c), fmt`${b} × (${a} + ${c})`);
+    }, 3, {"25":0});
+    // 先增推再修正入流
+    exercise("22b.27", [["高度比","",0.55,0,2],["向上权重","",1,0,1],["自由空气推力","N",10,0,50],["半径","m",0.4,0.1,1],["密度","kg/m³",1.225,0.6,2]], ([z, b, f, r, d], row) => {
+        const e = row("地效量", "", b*(smooth(1-z/1.55)/(4*max(z,0.55))**2+0.14*smooth(1-z/0.22)**2), fmt`${b} × (平滑权重(1 − ${z} ÷ 1.55) ÷ (4 × max(${z}, 0.55))² + 0.14 × 平滑权重(1 − ${z} ÷ 0.22)²)`);
+        const g = row("增推因子", "", 1+1.1*e, fmt`1 + 1.1 × ${e}`);
+        const i = row("入流因子", "", 1-1.1*e, fmt`1 − 1.1 × ${e}`);
+        const t = row("修正推力", "N", f*g, fmt`${f} × ${g}`);
+        const v = row("目标入流", "m/s", sqrt(t/(2*d*pi*r**2))*i, fmt`√(${t} ÷ (2 × ${d} × π × ${r}²)) × ${i}`);
+        const k = row("入流倍率", "", sqrt(g)*i, fmt`√(${g}) × ${i}`);
+    }, 5, {"27":1,"34":1,"28":2,"35":2,"29":3,"30":4});
+    // 尾流记忆保留多少
+    exercise("22b.37", [["重量","N",10.8,0.5,40],["推力","N",10.8,-30,40],["法向速度","m/s",2.55,-8,10],["盘面积","m²",0.5,0.1,2],["尾流时间","ms",55,1,150]], ([w, t, v, a, k], row) => {
+        const b = row("参考速度", "m/s", sqrt(w/(2*1.2*a)), fmt`√(${w} ÷ (2 × 1.2 × ${a}))`);
+        const p = row("功率比", "", max(0,t*v/(w*b)), fmt`max(0, ${t} × ${v} ÷ (${w} × ${b}))`);
+        const c = row("保留系数", "", exp(-((p/0.85)**2)), fmt`exp( − ((${p} ÷ 0.85)²))`);
+        const s = row("保留后基准时间", "ms", max(4*k,120)*c, fmt`max(4 × ${k}, 120) × ${c}`);
+    }, 2, {"37":0,"38":1,"40":1});
+    // 扰动怎样积累又消散
+    exercise("22b.s89", [["原扰动","",0.1,0,1],["已折算来源","s⁻¹",2,0,5],["衰减率","s⁻¹",5,0.5,10],["演化时间","s",0.1,0,2]], ([u, s, r, t], row) => {
+        const b = row("初始变化率", "s⁻¹", s-r*u, fmt`${s} − ${r} × ${u}`);
+        const a = row("平衡值", "", s/r, fmt`${s} ÷ ${r}`);
+        const k = row("剩余比例", "", exp(-r*t), fmt`exp( − ${r} × ${t})`);
+        const v = row("限幅后扰动", "", clip(a+(u-a)*k), fmt`限至0～1(${a} + (${u} − ${a}) × ${k})`);
+    }, 3, {});
+    // 从盘内空速恢复阻力方向
+    exercise("22c.s01", [["空速X","m/s",6,-30,30],["法向速度","m/s",2,-10,10],["空速Z","m/s",8,-30,30],["盘内阻力","N",-2,-10,0]], ([x, y, z, f], row) => {
+        const b = row("空速大小", "m/s", sqrt(x**2+y**2+z**2), fmt`√(${x}² + ${y}² + ${z}²)`);
+        const v = row("盘内速率", "m/s", sqrt(x**2+z**2), fmt`√(${x}² + ${z}²)`);
+        const a = row("阻力X", "N", f*x/v, fmt`${f} × ${x} ÷ ${v}`);
+        const c = row("阻力Z", "N", f*z/v, fmt`${f} × ${z} ÷ ${v}`);
+    }, 1, {});
+    // 机动附加阻力怎样进入盘内力
+    exercise("22c.s13", [["周期升力幅值","",1,0,2],["分离量","",0.1,0,1],["分离阻力参数","",0.02,0,0.2],["角速度","rad/s",200,80,500],["盘内速度","m/s",10,0,50]], ([l, s, c, o, v], row) => {
+        const d = row("阻力系数增量", "", 0.009*l**2+0.5*c*s, fmt`0.009 × ${l}² + 0.5 × ${c} × ${s}`);
+        const k = row("阻尼系数", "kg/s", 1.2*2*0.04*(0.5**2-0.1**2)*o*d/4, fmt`1.2 × 2 × 0.04 × (0.5² − 0.1²) × ${o} × ${d} ÷ 4`);
+        const f = row("机动附加阻力", "N", -k*v, fmt`−${k} × ${v}`);
+        const b = row("推力相关阻力", "N", -0.13*10*v/(o*0.5), fmt`−0.13 × 10 × ${v} ÷ (${o} × 0.5)`);
+    }, 1, {"03":0,"02":1});
+    // 盘内速度为何削弱缓冲
+    exercise("22c.s18", [["参考速度","m/s",4,0.5,10],["盘内速率","m/s",4.6,0,30],["密度","kg/m³",1.2,0.5,2],["盘面积","m²",0.5,0.1,2]], ([b, v, d, a], row) => {
+        const s = row("速度标尺", "m/s", max(1.15*b,2), fmt`max(1.15 × ${b}, 2)`);
+        const w = row("保留权重", "", 1/(1+(v/s)**2)**1.5, fmt`1 ÷ (1 + (${v} ÷ ${s})²)^1.5`);
+        const f = row("尾流阻力", "N", -0.165*d*a*b*w*v, fmt`−0.165 × ${d} × ${a} × ${b} × ${w} × ${v}`);
+    }, 1, {});
+    // 轴向缓冲的方向和大小
+    exercise("22c.s21", [["参考速度","m/s",3,0.5,10],["法向空速","m/s",5.4,-20,20],["横滚速率","rad/s",3.2,-8,8],["俯仰速率","rad/s",0,-8,8],["盘内权重","",1,0,1],["地效入流因子","",1,0.5,1]], ([b, n, x, z, w, g], row) => {
+        const l = row("软上限", "m/s", max(1.8*b,3), fmt`max(1.8 × ${b}, 3)`);
+        const v = row("软化速度", "m/s", l*tanh(n/l), fmt`${l} × tanh(${n} ÷ ${l})`);
+        const o = row("倾转速率", "rad/s", sqrt(x**2+z**2), fmt`√(${x}² + ${z}²)`);
+        const k = row("衰减系数", "", exp(-((o/3.2)**2)), fmt`exp( − ((${o} ÷ 3.2)²))`);
+        const f = row("轴向缓冲力", "N", -k*g**2*1.2*0.5*b*w*v, fmt`−${k} × ${g}² × 1.2 × 0.5 × ${b} × ${w} × ${v}`);
+    }, 4, {"05":0,"06":1,"07":2});
+    // 逐轴计算机身阻力
+    exercise("22c.s27", [["有符号空速","m/s",20,-40,40],["有效面积","m²",0.0082,0,0.06],["密度","kg/m³",1.225,0.5,2],["质量","kg",1.25,0.2,5],["阻力倍率","",1,0,2]], ([v, s, d, m, k], row) => {
+        const b = row("平方项", "N", -0.5*d*s*v*abs(v), fmt`−0.5 × ${d} × ${s} × ${v} × 绝对值(${v})`);
+        const c = row("线性项", "N", -0.02*v, fmt`−0.02 × ${v}`);
+        const f = row("轴向阻力", "N", k*(b+c), fmt`${k} × (${b} + ${c})`);
+        const a = row("加速度", "m/s²", f/m, fmt`${f} ÷ ${m}`);
+    }, 3, {"09":2});
+    // 高速修正如何分到两轴
+    exercise("22c.s34", [["空速X","m/s",40,-90,90],["空速Z","m/s",0,-90,90],["尖速标尺","m/s",100,40,230],["穿盘速度","m/s",4,-10,15],["总距","rad",0.06,-0.15,0.15],["有效刚度项","N·m/rad",9,0,50],["力臂项","N·m/rad",1,-3,3]], ([x, z, u, v, t, b, j], row) => {
+        const r = row("水平速率", "m/s", sqrt(x**2+z**2), fmt`√(${x}² + ${z}²)`);
+        const h = row("高速权重", "", smooth((r-18)/16), fmt`平滑权重((${r} − 18) ÷ 16)`);
+        const l = row("入流比", "", v/u, fmt`${v} ÷ ${u}`);
+        const a = row("修正前进比", "", min(0.85,r/u), fmt`min(0.85, ${r} ÷ ${u})`);
+        const k = row("总刚度", "N·m/rad", max(0,b+j), fmt`max(0, ${b} + ${j})`);
+        const c = row("力矩尺度", "N·m", k*0.28*h*2*(4*t/3-l)/max(0.5,1-a**2/2), fmt`${k} × 0.28 × ${h} × 2 × (4 × ${t} ÷ 3 − ${l}) ÷ max(0.5, 1 − ${a}² ÷ 2)`);
+        const f = row("横滚修正", "N·m", -c*z/max(u,r/0.85), fmt`−${c} × ${z} ÷ max(${u}, ${r} ÷ 0.85)`);
+        const g = row("俯仰修正", "N·m", c*x/max(u,r/0.85), fmt`${c} × ${x} ÷ max(${u}, ${r} ÷ 0.85)`);
+    }, 5, {"12":2,"11":3,"13":4,"14":5,"15":6,"16":7});
+    // 用作用点找力矩符号
+    exercise("22c.s46", [["桨毂高度","m",0.1,0,0.3],["向前力","N",2,-10,10],["尾臂","m",0.54,0.1,1],["尾桨高度","m",0.05,-0.2,0.2],["尾部侧力","N",-1,-10,10]], ([h, x, l, b, f], row) => {
+        const c = row("桨毂俯仰矩", "N·m", -h*x, fmt`−${h} × ${x}`);
+        const a = row("尾部横滚矩", "N·m", b*f, fmt`${b} × ${f}`);
+        const d = row("尾部偏航矩", "N·m", l*f, fmt`${l} × ${f}`);
+    }, 2, {});
+    // 两类角阻尼
+    exercise("22c.s57", [["基础阻尼","N·m·s/rad",0.02,0,0.2],["额外阻尼","N·m·s/rad",0.04,0,0.2],["分离权重","",0.5,0,1],["角速度","rad/s",3,-10,10]], ([k, b, w, o], row) => {
+        const a = row("等效阻尼", "N·m·s/rad", k+b*w, fmt`${k} + ${b} × ${w}`);
+        const m = row("总阻尼矩", "N·m", -a*o, fmt`−${a} × ${o}`);
+    }, 1, {});
+    // 从机体系合力到世界加速度
+    exercise("22c.19", [["主推力","N",15,-30,40],["尾部合力","N",-1,-5,5],["阻力X","N",-2,-8,8],["机体质量","kg",1.25,0.5,5],["机体绕Z转角","°",0,-90,90]], ([t, z, x, m, a], row) => {
+        const f = row("合力大小", "N", sqrt(x**2+t**2+z**2), fmt`√(${x}² + ${t}² + ${z}²)`);
+        const b = row("世界加速度X", "m/s²", (x*cosd(a)-t*sind(a))/m, fmt`(${x} × cos°(${a}) − ${t} × sin°(${a})) ÷ ${m}`);
+        const c = row("世界加速度Y", "m/s²", (x*sind(a)+t*cosd(a))/m-9.81, fmt`(${x} × sin°(${a}) + ${t} × cos°(${a})) ÷ ${m} − 9.81`);
+        const e = row("世界加速度Z", "m/s²", z/m, fmt`${z} ÷ ${m}`);
+    }, 2, {"19":0});
+    // 角动量在转动坐标中的变化
+    exercise("22c.21", [["横滚力矩","N·m",0.03265,-0.2,0.2],["横滚惯量","kg·m²",0.003265,0.001,0.02],["惯量差","kg·m²",0.001,-0.01,0.01],["偏航速率","rad/s",0,-8,8],["俯仰速率","rad/s",3,-8,8],["步长","ms",2,0.5,10]], ([m, i, d, y, z, t], row) => {
+        const k = row("耦合矩", "N·m", d*y*z, fmt`${d} × ${y} × ${z}`);
+        const a = row("横滚角加速度", "rad/s²", (m-k)/i, fmt`(${m} − ${k}) ÷ ${i}`);
+        const v = row("角速度变化", "rad/s", a*t/1000, fmt`${a} × ${t} ÷ 1000`);
+    }, 1, {});
+    // 主轴掉转怎样影响尾桨
+    exercise("23.s01", [["主轴转速","RPM",3200,0,4500],["尾传动比","",4.5,1,6],["空气密度","kg/m³",1.225,0.5,2],["尾桨损伤","%",0,0,100]], ([n, k, d, h], row) => {
+        const t = row("尾桨转速", "RPM", n*k, fmt`${n} × ${k}`);
+        const o = row("尾桨角速度", "rad/s", t*pi/30, fmt`${t} × π ÷ 30`);
+        const r = row("转速比", "", t/14400, fmt`${t} ÷ 14400`);
+        const f = row("推力上限", "N", 42.43128*(d/1.225)*r**2*(1-h/100), fmt`42.43128 × (${d} ÷ 1.225) × ${r}² × (1 − ${h} ÷ 100)`);
+    }, 3, {"01":1});
+    // 同一股侧风为何有两个速度
+    exercise("23.s05", [["尾臂","m",0.54,0.1,1],["偏航角速度","rad/s",2,-10,10],["侧向空速","m/s",4,-20,20],["前飞空速","m/s",6,-20,30],["法向空速","m/s",0,-10,10]], ([l, o, z, x, y], row) => {
+        const b = row("自旋分量", "m/s", l*o, fmt`${l} × ${o}`);
+        const u = row("原速度", "m/s", z+b, fmt`${z} + ${b}`);
+        const s = row("削弱分母", "", 1+(x**2+y**2)/36, fmt`1 + (${x}² + ${y}²) ÷ 36`);
+        const v = row("耗功路径速度", "m/s", b+z/s, fmt`${b} + ${z} ÷ ${s}`);
+    }, 3, {"04":1});
+    // 正反两向的推力上限
+    exercise("23.06", [["尾向来流","m/s",35,-70,70],["尾桨尖速","m/s",144.73,10,220],["静态能力","N",42.431,1,80]], ([v, u, f], row) => {
+        const x = row("速度比", "", v/max(u,25), fmt`${v} ÷ max(${u}, 25)`);
+        const a = row("正向倍率", "", max(0.62,1-2.4*max(0,x-0.18)), fmt`max(0.62, 1 − 2.4 × max(0, ${x} − 0.18))`);
+        const b = row("负向倍率", "", max(0.62,1-2.4*max(0,-x-0.18)), fmt`max(0.62, 1 − 2.4 × max(0,  − ${x} − 0.18))`);
+        const l = row("负向下限", "N", -f*b, fmt`−${f} × ${b}`);
+        const h = row("正向上限", "N", f*a, fmt`${f} × ${a}`);
+    }, 4, {"06":0,"07":1});
+    // 尾部局部速度如何得到
+    exercise("23.08", [["前向速度","m/s",16,-30,30],["侧向速度","m/s",12,-30,30],["偏航速率","rad/s",0,-8,8],["俯仰速率","rad/s",1,-6,6],["横滚速率","rad/s",0,-6,6],["尾半径","m",0.098,0.05,0.2]], ([x, z, y, b, c, r], row) => {
+        const a = row("尾盘面积", "m²", pi*r**2, fmt`π × ${r}²`);
+        const k = row("侧滑淡入", "", smooth((sqrt(x**2+z**2)-9)/7), fmt`平滑权重((√(${x}² + ${z}²) − 9) ÷ 7)`);
+        const j = row("修正权重", "", k*(1-smooth((abs(y)-2.4)/3.4)), fmt`${k} × (1 − 平滑权重((绝对值(${y}) − 2.4) ÷ 3.4))`);
+        const p = row("局部X", "m/s", x+j*b*0.1, fmt`${x} + ${j} × ${b} × 0.1`);
+        const q = row("局部Z", "m/s", z+j*(y*0.54-c*0.1), fmt`${z} + ${j} × (${y} × 0.54 − ${c} × 0.1)`);
+        const v = row("合速", "m/s", sqrt(p**2+q**2), fmt`√(${p}² + ${q}²)`);
+        const s = row("侧向比", "", ratio(q,v), fmt`安全比值(${q}, ${v})`);
+    }, 6, {"08":0,"09":2,"10":3,"11":4,"12":5});
+    // 侧滑如何变成被动侧力
+    exercise("23.14", [["局部合速","m/s",20,0,45],["侧向比","",0.6,-1,1],["空气密度","kg/m³",1.2,0.5,2],["尾盘面积","m²",0.03,0.005,0.1],["倾转速率","rad/s",0,-6,6],["偏航速率","rad/s",0,-10,10]], ([v, s, d, a, r, y], row) => {
+        const l = row("侧升力系数", "", 1.15*tanh(1.85*s/1.15), fmt`1.15 × tanh(1.85 × ${s} ÷ 1.15)`);
+        const b = row("侧阻力系数", "", 1.15*s*abs(s), fmt`1.15 × ${s} × 绝对值(${s})`);
+        const k = row("速率因子", "", 1/((1+(r/2.6)**4)*(1+(abs(y)/5.2)**4)), fmt`1 ÷ ((1 + (${r} ÷ 2.6)⁴) × (1 + (绝对值(${y}) ÷ 5.2)⁴))`);
+        const f = row("被动侧力", "N", -0.5*d*v**2*a*(0.08*l+0.095*b)*k, fmt`−0.5 × ${d} × ${v}² × ${a} × (0.08 × ${l} + 0.095 × ${b}) × ${k}`);
+    }, 3, {"14":0,"15":1,"17":2});
+    // 位置修正和自旋速度
+    exercise("23.18", [["原尾臂","m",0.54,0.3,1],["重心偏移X","m",0.01,-0.1,0.1],["尾高度","m",0.05,-0.2,0.2],["重心偏移Y","m",0.02,-0.1,0.1],["偏航速率","rad/s",2,-8,8]], ([l, x, h, y, o], row) => {
+        const a = row("修正尾臂", "m", l+x, fmt`${l} + ${x}`);
+        const b = row("修正高度", "m", h-y, fmt`${h} − ${y}`);
+        const v = row("主动路径速度", "m/s", l*o, fmt`${l} × ${o}`);
+    }, 0, {"18":0,"19":1});
+    // 重算表中的可用区间
+    exercise("23.s29", [["尾向来流","m/s",35,-70,70],["尾桨尖速","m/s",144.73,10,220],["静态能力","N",42.431,1,80]], ([v, u, f], row) => {
+        const x = row("速度比", "", v/max(u,25), fmt`${v} ÷ max(${u}, 25)`);
+        const a = row("正向倍率", "", max(0.62,1-2.4*max(0,x-0.18)), fmt`max(0.62, 1 − 2.4 × max(0, ${x} − 0.18))`);
+        const b = row("负向倍率", "", max(0.62,1-2.4*max(0,-x-0.18)), fmt`max(0.62, 1 − 2.4 × max(0,  − ${x} − 0.18))`);
+        const l = row("负向下限", "N", -f*b, fmt`−${f} × ${b}`);
+        const h = row("正向上限", "N", f*a, fmt`${f} × ${a}`);
+    }, 3, {});
+    // 尾桨穿盘速度与诱导功率
+    exercise("23.20", [["尾推力","N",1.2,-10,10],["输入轴向速度","m/s",2.6,-15,15],["尾盘面积","m²",0.02,0.005,0.08],["空气密度","kg/m³",1.2,0.5,2],["效率","",0.8,0.2,1]], ([f, v, a, d, e], row) => {
+        const h = row("悬停标尺", "m/s", sqrt(abs(f)/(2*d*a)), fmt`√(绝对值(${f}) ÷ (2 × ${d} × ${a}))`);
+        const b = row("有向速度", "m/s", sign(f)*v, fmt`符号(${f}) × ${v}`);
+        const u = row("去死区速度", "m/s", sign(b)*max(0,abs(b)-0.6), fmt`符号(${b}) × max(0, 绝对值(${b}) − 0.6)`);
+        const c = row("穿盘速度", "m/s", tail(u,h), fmt`穿盘分支(${u}, ${h})`);
+        const p = row("诱导功率", "W", abs(f)*c/e, fmt`绝对值(${f}) × ${c} ÷ ${e}`);
+    }, 4, {"20":0,"21":3,"22":3});
+    // 尾桨功率如何折回主轴
+    exercise("23.s46", [["密度","kg/m³",1.225,0.5,2],["尾盘面积","m²",0.03,0.01,0.1],["尾桨尖速","m/s",100,0,200],["转速倍率","",0.8,0,1.5],["假设总功率","W",30,0,120],["主轴角速度","rad/s",300,0,500]], ([d, a, u, k, p, o], row) => {
+        const s = row("功率标尺", "W", d*a*u**3/2, fmt`${d} × ${a} × ${u}³ ÷ 2`);
+        const b = row("基础型阻功率", "W", 10*d/1.225*k**3, fmt`10 × ${d} ÷ 1.225 × ${k}³`);
+        const q = row("折算转矩", "N·m", p/max(o,20), fmt`${p} ÷ max(${o}, 20)`);
+    }, 2, {});
+    // 净转矩如何改变转速
+    exercise("23.s50", [["电机转矩","N·m",0.8,0,2],["尾桨负载","N·m",0.1,0,0.5],["摩擦","N·m",0.025,0,0.2],["主桨负载","N·m",0.775,-1,2],["步长","ms",2,0.5,10],["初始主轴转速","rad/s",335.1,0,500],["初始偏航","rad/s",1,-10,10],["末偏航","rad/s",1,-10,10]], ([m, b, c, a, t, o, y, z], row) => {
+        const s = row("传入转矩", "N·m", m-b-c, fmt`${m} − ${b} − ${c}`);
+        const n = row("净转矩", "N·m", s-a, fmt`${s} − ${a}`);
+        const w = row("转速变化", "rad/s", n*t/1000/0.00622443, fmt`${n} × ${t} ÷ 1000 ÷ 0.00622443`);
+        const v = row("惯性新转速", "rad/s", o-y+w, fmt`${o} − ${y} + ${w}`);
+        const r = row("主轴新转速", "rad/s", max(0,v+z), fmt`max(0, ${v} + ${z})`);
+    }, 4, {"23":0,"26":1,"24":3});
+    // 抗扭需求占多少余量
+    exercise("23.s60", [["主轴转矩","N·m",0.61572,-2,2],["尾臂","m",0.54016,0.1,1],["最大尾力","N",42.431,5,80]], ([q, l, f], row) => {
+        const b = row("所需尾力", "N", -q/l, fmt`−${q} ÷ ${l}`);
+        const a = row("有符号占比", "%", 100*b/f, fmt`100 × ${b} ÷ ${f}`);
+    }, 1, {});
+    // 前馈怎样估计推力
+    exercise("23.27", [["推力斜率","N/rad",100,10,300],["总距","rad",0.06,-0.2,0.2],["代表速度","m/s",100,20,200],["密度","kg/m³",1,0.5,2],["面积","m²",0.5,0.1,2]], ([k, t, u, d, a], row) => {
+        const b = row("二次项系数", "", 2*d*a, fmt`2 × ${d} × ${a}`);
+        const c = row("一次项系数", "", k/u, fmt`${k} ÷ ${u}`);
+        const m = row("总距项", "N", k*abs(t), fmt`${k} × 绝对值(${t})`);
+        const v = row("诱导速度", "m/s", (sqrt(c**2+4*b*m)-c)/(2*b), fmt`(√(${c}² + 4 × ${b} × ${m}) − ${c}) ÷ (2 × ${b})`);
+        const f = row("前馈推力", "N", k*(abs(t)-v/u), fmt`${k} × (绝对值(${t}) − ${v} ÷ ${u})`);
+        const g = row("动量推力", "N", b*v**2, fmt`${b} × ${v}²`);
+    }, 5, {"27":4});
+    // 功率限制和转矩限制
+    exercise("23.s72", [["转矩上限","N·m",3,0,6],["功率上限","W",600,0,2000],["主轴转速","rad/s",300,0,500],["强度","",50,0,100],["假设压降","%",10,0,30]], ([q, p, o, b, d], row) => {
+        const k = row("功率约束", "N·m", p/max(o,30), fmt`${p} ÷ max(${o}, 30)`);
+        const f = row("共同约束", "N·m", min(q,k), fmt`min(${q}, ${k})`);
+        const t = row("实际可用转矩", "N·m", (1-d/100)*(b/50)*f, fmt`(1 − ${d} ÷ 100) × (${b} ÷ 50) × ${f}`);
+    }, 2, {});
+    // 上穿气流何时驱动旋翼
+    exercise("23.s74", [["升力","N",2,-4,4],["阻力","N",0.1,0,1],["入流角","°",-6,-25,25],["半径","m",0.3,0.05,1]], ([l, d, a, r], row) => {
+        const x = row("升力切向分量", "N", l*sind(a), fmt`${l} × sin°(${a})`);
+        const y = row("阻力切向分量", "N", d*cosd(a), fmt`${d} × cos°(${a})`);
+        const q = row("局部气动转矩", "N·m", r*(x+y), fmt`${r} × (${x} + ${y})`);
+    }, 2, {});
+    // 从质量到理想悬停基准
+    exercise("24.01", [["质量","kg",1.25,0.2,8],["桨盘半径","m",0.4375,0.15,1],["空气密度","kg/m³",1.225,0.5,2],["重力加速度","m/s²",9.80665,1,12]], ([m, r, d, g], row) => {
+        const t = row("悬停推力", "N", m*g, fmt`${m} × ${g}`);
+        const a = row("盘面积", "m²", pi*r**2, fmt`π × ${r}²`);
+        const b = row("盘载", "Pa", t/a, fmt`${t} ÷ ${a}`);
+        const v = row("盘面诱导速度", "m/s", sqrt(b/(2*d)), fmt`√(${b} ÷ (2 × ${d}))`);
+        const f = row("质量流率", "kg/s", d*a*v, fmt`${d} × ${a} × ${v}`);
+        const w = row("远尾流速度", "m/s", 2*v, fmt`2 × ${v}`);
+        const p = row("诱导功率", "W", t*v, fmt`${t} × ${v}`);
+    }, 6, {"01":0,"04":0});
+    // 比较不同旋翼的三个比值
+    exercise("24.05", [["半径","m",0.4375,0.2,1],["主轴转速","RPM",3200,500,5000],["推力","N",12.2052,1,50],["转矩","N·m",0.61572,0,2],["弦长","m",0.038,0.01,0.1],["假设转速倍率","",1.1,0.5,1.5]], ([r, n, t, q, c, k], row) => {
+        const s = row("两片实度", "", 2*c/(pi*r), fmt`2 × ${c} ÷ (π × ${r})`);
+        const u = row("尖速", "m/s", n*pi/30*r, fmt`${n} × π ÷ 30 × ${r}`);
+        const f = row("力标尺", "N", 1.225*pi*r**2*u**2, fmt`1.225 × π × ${r}² × ${u}²`);
+        const a = row("推力系数", "", t/f, fmt`${t} ÷ ${f}`);
+        const b = row("转矩系数", "", q/(f*r), fmt`${q} ÷ (${f} × ${r})`);
+        const v = row("同系数新推力", "N", t*k**2, fmt`${t} × ${k}²`);
+    }, 3, {"05":0,"06":3,"08":3,"07":4,"09":5});
+    // 三个平衡条件如何联立
+    exercise("24.s20", [["重量","N",12.258,1,50],["传入转矩","N·m",0.61572,-3,3],["尾臂","m",0.54016,0.1,1]], ([w, q, l], row) => {
+        const f = row("尾力", "N", -q/l, fmt`−${q} ÷ ${l}`);
+        const t = row("主推力", "N", sqrt(w**2-f**2), fmt`√(${w}² − ${f}²)`);
+        const a = row("滚转配平角", "°", angle(-f,t), fmt`atan2°( − ${f}, ${t})`);
+    }, 2, {"10":0,"14":0,"11":1,"12":2});
+    // 功率账里每一项从哪来
+    exercise("24.s43", [["主桨负载","N·m",0.61572,0,3],["角速度","rad/s",335.1,0,500],["摩擦转矩","N·m",0.025,0,0.2]], ([q, o, m], row) => {
+        const f = row("主桨功率", "W", q*o, fmt`${q} × ${o}`);
+        const b = row("摩擦功率", "W", m*o, fmt`${m} × ${o}`);
+        const p = row("两项合计", "W", f+b, fmt`${f} + ${b}`);
+    }, 2, {});
+    // 重量加倍的代价
+    exercise("24.s45", [["原推力","N",12,1,50],["原入流","m/s",3,0.5,12],["推力倍率","",2,0.1,4]], ([t, v, k], row) => {
+        const s = row("新诱导速度", "m/s", v*sqrt(k), fmt`${v} × √(${k})`);
+        const b = row("原功率", "W", t*v, fmt`${t} × ${v}`);
+        const p = row("新功率", "W", t*k*s, fmt`${t} × ${k} × ${s}`);
+        const r = row("功率倍率", "", p/b, fmt`${p} ÷ ${b}`);
+    }, 3, {});
+    // 姿态误差怎样产生速率目标
+    exercise("24.s54", [["角度偏差","°",3,-15,15],["姿态增益","s⁻¹",4,0,10]], ([a, k], row) => {
+        const e = row("回正误差", "°", 0-a, fmt`0 − ${a}`);
+        const o = row("目标速率", "°/s", e*k, fmt`${e} × ${k}`);
+    }, 1, {});
+    // 半杆为什么不到一半速率
+    exercise("25.s01", [["横滚杆量","",0.5,-1,1],["曲线强度","",0.2,0,1],["满杆速率","°/s",350,50,650]], ([u, e, m], row) => {
+        const b = row("混合比例", "", 1-e+e*u**2, fmt`1 − ${e} + ${e} × ${u}²`);
+        const f = row("曲线输出", "", u*b, fmt`${u} × ${b}`);
+        const r = row("目标角速度", "°/s", f*m, fmt`${f} × ${m}`);
+    }, 2, {});
+    // 控制器的力矩需求
+    exercise("25.s06", [["角速度误差","rad/s",0.2,-3,3],["比例增益","N·m·s/rad",0.5,0,2],["惯量差","kg·m²",0.001,-0.01,0.01],["偏航速率","rad/s",2,-8,8],["俯仰速率","rad/s",3,-8,8]], ([e, p, i, y, z], row) => {
+        const b = row("比例项", "N·m", e*p, fmt`${e} × ${p}`);
+        const c = row("耦合项", "N·m", i*y*z, fmt`${i} × ${y} × ${z}`);
+        const m = row("请求力矩", "N·m", b+c, fmt`${b} + ${c}`);
+    }, 2, {});
+    // 从期望力矩反推倾角
+    exercise("25.03", [["主轴转速","RPM",3200,0,4800],["桨毂刚度","N·m/rad",20,1,50],["桨毂高度","m",0.1,0,0.3],["旧推力","N",12,-20,40],["横滚力矩","N·m",1,-4,4],["俯仰力矩","N·m",1,-4,4],["两轴速率","rad/s",2,-5,5],["滞后时间","ms",5,0,20]], ([n, k, h, t, x, z, o, a], row) => {
+        const u = row("转速比", "", n/2100, fmt`${n} ÷ 2100`);
+        const b = row("控制刚度", "N·m/rad", max(0.1,k*u**2+h*t), fmt`max(0.1, ${k} × ${u}² + ${h} × ${t})`);
+        const c = row("速率补偿", "rad", o*a/1000, fmt`${o} × ${a} ÷ 1000`);
+        const v = row("横滚需求", "rad", x/b+c, fmt`${x} ÷ ${b} + ${c}`);
+        const w = row("俯仰需求", "rad", -z/b+c, fmt`−${z} ÷ ${b} + ${c}`);
+    }, 3, {"03":0,"04":1,"05":3,"06":4});
+    // 合成行程与积分余量
+    exercise("25.s17", [["横滚请求","°",9,-18,18],["俯仰请求","°",9,-18,18],["最大倾角","°",10.5,2,20],["控制刚度","N·m/rad",40,1,60]], ([a, b, l, k], row) => {
+        const s = row("请求长度", "°", sqrt(a**2+b**2), fmt`√(${a}² + ${b}²)`);
+        const w = row("缩放倍率", "", l/max(l,s), fmt`${l} ÷ max(${l}, ${s})`);
+        const x = row("横滚输出", "°", a*w, fmt`${a} × ${w}`);
+        const z = row("俯仰输出", "°", b*w, fmt`${b} × ${w}`);
+        const m = row("积分上限", "N·m", 0.6*k*rad(l), fmt`0.6 × ${k} × 转弧度(${l})`);
+    }, 4, {});
+    // 由惯量和刚度算相位
+    exercise("25.s20", [["总惯量","kg·m²",0.00622443,0.002,0.02],["桨毂刚度","N·m/rad",20,0,80],["半径","m",0.4375,0.2,0.8],["密度","kg/m³",1.225,0.5,2],["斜率","rad⁻¹",5.7,2,7]], ([i, k, r, d, a], row) => {
+        const b = row("单片惯量", "kg·m²", i/2, fmt`${i} ÷ 2`);
+        const o = row("参考角速度", "rad/s", 2100*pi/30, fmt`2100 × π ÷ 30`);
+        const g = row("修正洛克数", "", min(16,max(1.5,d*0.86*a*0.038*(r**4-0.1**4)/b)), fmt`min(16, max(1.5, ${d} × 0.86 × ${a} × 0.038 × (${r}⁴ − 0.1⁴) ÷ ${b}))`);
+        const s = row("刚度比", "", min(1.2,k/(b*o**2)), fmt`min(1.2, ${k} ÷ (${b} × ${o}²))`);
+        const v = row("混控比", "", min(0.85,s/(g/8)), fmt`min(0.85, ${s} ÷ (${g} ÷ 8))`);
+        const p = row("相位提前角", "°", angle(v,1), fmt`atan2°(${v}, 1)`);
+    }, 5, {"07":2,"10":2,"08":3,"09":4,"11":4});
+    // 混控为什么除以一加平方
+    exercise("25.s30", [["俯仰请求","°",4,-12,12],["横滚请求","°",2,-12,12],["混控比例","",0.5,0,0.85]], ([p, r, m], row) => {
+        const a = row("舵机俯仰", "°", p-m*r, fmt`${p} − ${m} × ${r}`);
+        const b = row("舵机横滚", "°", m*p+r, fmt`${m} × ${p} + ${r}`);
+        const s = row("解混分母", "", 1+m**2, fmt`1 + ${m}²`);
+        const x = row("反解俯仰", "°", (a+m*b)/s, fmt`(${a} + ${m} × ${b}) ÷ ${s}`);
+        const y = row("反解横滚", "°", (b-m*a)/s, fmt`(${b} − ${m} × ${a}) ÷ ${s}`);
+    }, 0, {});
+    // 桨盘一步跟上多少
+    exercise("25.s36", [["步长","ms",2,0,12],["响应时间","ms",3.6,0.5,20],["初始偏差","°",5,-15,15],["偏航角速度","rad/s",3,-10,10]], ([t, k, e, y], row) => {
+        const s = row("剩余比例", "", exp(-t/k), fmt`exp( − ${t} ÷ ${k})`);
+        const d = row("剩余偏差", "°", e*s, fmt`${e} × ${s}`);
+        const a = row("自旋补偿", "rad", -y*t/1000, fmt`−${y} × ${t} ÷ 1000`);
+    }, 1, {});
+    // 代表半径上的攻角
+    exercise("25.s38", [["桨尖速度","m/s",146.6,1,230],["穿盘速度","m/s",2.88,-15,20],["总距","°",12.5,-15,15],["周期幅值","°",12,0,15],["方位编号","",0,0,7,1]], ([u, v, t, c, j], row) => {
+        const b = row("代表切向速度", "m/s", max(0.75*u,1), fmt`max(0.75 × ${u}, 1)`);
+        const f = row("入流角", "°", angle(v,b), fmt`atan2°(${v}, ${b})`);
+        const p = row("方位角", "°", j*45, fmt`${j} × 45`);
+        const a = row("当地攻角", "°", t+c*cosd(p)-f, fmt`${t} + ${c} × cos°(${p}) − ${f}`);
+    }, 3, {"13":1});
+    // 把八个方位换成分离目标
+    exercise("25.15", [["总距","°",12.5,-15,15],["周期幅值","°",12,0,15],["入流角","°",1.5,-10,10],["起始角","°",13,8,20],["过渡宽度","°",6.5,1,10]], ([t, c, p, a, b], row) => {
+        const x = row("零度方位攻角", "°", t+c-p, fmt`${t} + ${c} − ${p}`);
+        const y = row("四十五度攻角", "°", t+c*cosd(45)-p, fmt`${t} + ${c} × cos°(45) − ${p}`);
+        const z = row("过渡位置", "", clip((abs(y)-a)/b), fmt`限至0～1((绝对值(${y}) − ${a}) ÷ ${b})`);
+        const k = row("四十五度权重", "", z**2*(3-2*z), fmt`${z}² × (3 − 2 × ${z})`);
+        const s = row("分离权重之和", "", stall(t,c,p,a,b), fmt`八个方位求和(${t}, ${c}, ${p}, ${a}, ${b})`);
+        const v = row("分离目标", "", s/8, fmt`${s} ÷ 8`);
+    }, 5, {"16":3});
+    // 分离为何同时影响推力和操纵
+    exercise("25.s47", [["原推力","N",20,-50,60],["机动权重","",1,0,1],["升力分离","",0.5,0,1],["尾流扰动","",0.2,0,1],["普通分离","",0.4,0,1]], ([t, m, l, u, s], row) => {
+        const b = row("分离保留量", "", 1-0.58*m*l, fmt`1 − 0.58 × ${m} × ${l}`);
+        const c = row("扰动保留量", "", 1-0.03*m*u, fmt`1 − 0.03 × ${m} × ${u}`);
+        const v = row("修正推力", "N", t*b*c, fmt`${t} × ${b} × ${c}`);
+        const k = row("操纵效率", "", 1-0.85*m*s, fmt`1 − 0.85 × ${m} × ${s}`);
+    }, 2, {"20":2,"21":3});
+    // 附加阻力矩和做功转矩
+    exercise("25.22", [["角速度","rad/s",200,80,450],["桨半径","m",0.5,0.2,1],["附加系数","",0.01,0,0.1],["正功率","W",20,0,150],["原转矩","N·m",1,0,4],["推力差","N",-4,-30,15],["穿盘速度","m/s",5,-10,20]], ([o, r, c, p, q, d, v], row) => {
+        const a = row("阻力矩标尺", "N·m", 1.2*2*0.04*(r**4-0.1**4)*o**2/8, fmt`1.2 × 2 × 0.04 × (${r}⁴ − 0.1⁴) × ${o}² ÷ 8`);
+        const b = row("附加阻力矩", "N·m", a*c, fmt`${a} × ${c}`);
+        const f = row("做功转矩", "N·m", p/max(o,40), fmt`${p} ÷ max(${o}, 40)`);
+        const k = row("推力修正项", "N·m", d*v/max(o,1), fmt`${d} × ${v} ÷ max(${o}, 1)`);
+        const m = row("修正轴矩", "N·m", q+k+b+f, fmt`${q} + ${k} + ${b} + ${f}`);
+    }, 4, {});
+    // 为什么收杆后损失还在
+    exercise("25.s64", [["原分离量","",0.363,0,1],["恢复时间","ms",60,1,200],["经过时间","ms",58,0,300]], ([s, t, v], row) => {
+        const a = row("残余比例", "", exp(-v/t), fmt`exp( − ${v} ÷ ${t})`);
+        const b = row("新分离量", "", a*s, fmt`${a} × ${s}`);
+    }, 1, {});
+    // 为什么用新速度更新位置
+    exercise("26.s01", [["恒定加速度","m/s²",10,-30,30],["时长","s",0.1,0.001,1],["子步数","",10,1,100,1]], ([a, t, n], row) => {
+        const v = row("末速度", "m/s", a*t, fmt`${a} × ${t}`);
+        const b = row("单步半隐式位移", "m", v*t, fmt`${v} × ${t}`);
+        const s = row("精确位移", "m", v*t/2, fmt`${v} × ${t} ÷ 2`);
+        const x = row("多步半隐式位移", "m", s*(n+1)/n, fmt`${s} × (${n} + 1) ÷ ${n}`);
+        const e = row("位移误差", "m", x-s, fmt`${x} − ${s}`);
+    }, 3, {"01":0,"02":1,"03":2});
+    // 穿盘速度该取日志哪一列
+    exercise("26.s05", [["步初法向速度","m/s",0.299,-10,20],["旧入流","m/s",4.154,-10,15],["步末入流","m/s",4.681,-10,15]], ([n, u, v], row) => {
+        const a = row("正确穿盘速度", "m/s", n+u, fmt`${n} + ${u}`);
+        const b = row("误用步末值", "m/s", n+v, fmt`${n} + ${v}`);
+        const c = row("差值", "m/s", b-a, fmt`${b} − ${a}`);
+    }, 0, {});
+    // 对照两个时刻的攻角
+    exercise("26.s13", [["切向速度","m/s",110,30,220],["总距","°",12.5,-15,18],["早期穿盘速度","m/s",4.453,-15,20],["后期穿盘速度","m/s",13.983,-15,20]], ([u, t, x, y], row) => {
+        const a = row("早期入流角", "°", angle(x,u), fmt`atan2°(${x}, ${u})`);
+        const b = row("早期攻角", "°", t-a, fmt`${t} − ${a}`);
+        const c = row("后期入流角", "°", angle(y,u), fmt`atan2°(${y}, ${u})`);
+        const v = row("后期攻角", "°", t-c, fmt`${t} − ${c}`);
+    }, 3, {"06":0,"07":1,"08":2});
+    // 用转矩差判断掉转
+    exercise("26.s20", [["传入转矩","N·m",2.327,0,4],["主桨负载","N·m",2.57,0,4],["旋翼惯量","kg·m²",0.00622443,0.001,0.02]], ([q, a, i], row) => {
+        const b = row("净转矩", "N·m", q-a, fmt`${q} − ${a}`);
+        const o = row("角加速度", "rad/s²", b/i, fmt`${b} ÷ ${i}`);
+    }, 1, {});
+    // 用差值隔离平方阻力
+    exercise("26.s26", [["前飞速度","m/s",20,0,60],["密度","kg/m³",1.225,0.5,2],["阻力面积","m²",0.0082,0,0.05],["质量","kg",1.25,0.2,5]], ([v, d, s, m], row) => {
+        const q = row("动压", "Pa", d*v**2/2, fmt`${d} × ${v}² ÷ 2`);
+        const f = row("平方项阻力", "N", -q*s, fmt`−${q} × ${s}`);
+        const a = row("加速度差", "m/s²", f/m, fmt`${f} ÷ ${m}`);
+    }, 2, {});
+    // 用比值检查日志
+    exercise("26.s37", [["传入转矩","N·m",0.6,0,3],["主桨负载","N·m",0.62,0,3],["高度","m",0.22,0,2],["半径","m",0.4,0.1,1]], ([q, b, h, r], row) => {
+        const m = row("转矩余量", "N·m", q-b, fmt`${q} − ${b}`);
+        const a = row("高度比", "", h/r, fmt`${h} ÷ ${r}`);
+    }, 1, {});
+    // 视觉下洗为何多一倍
+    exercise("26.s40", [["推力","N",10.8,-30,30],["密度","kg/m³",1.2,0.5,2],["面积","m²",0.5,0.1,2]], ([t, d, a], row) => {
+        const v = row("诱导速率", "m/s", sqrt(abs(t)/(2*d*a)), fmt`√(绝对值(${t}) ÷ (2 × ${d} × ${a}))`);
+        const w = row("远尾流速率", "m/s", 2*v, fmt`2 × ${v}`);
+    }, 1, {});
+    // 密度与重量
+    exercise("reference.s01", [["密度","kg/m³",1.225,0.5,2],["空气体积","m³",1,0,10],["重力加速度","m/s²",9.81,1,12]], ([d, v, g], row) => {
+        const m = row("空气质量", "kg", d*v, fmt`${d} × ${v}`);
+        const w = row("重量", "N", m*g, fmt`${m} × ${g}`);
+    }, 1, {});
+    // 从几何得到面积
+    exercise("reference.s06", [["桨盘半径","m",0.4375,0.25,1],["桨叶片数","片",2,1,6,1],["弦长","m",0.038,0.01,0.1],["桨根半径","m",0.1,0,0.2]], ([r, b, c, h], row) => {
+        const a = row("桨盘面积", "m²", pi*r**2, fmt`π × ${r}²`);
+        const s = row("名义实度", "", b*c/(pi*r), fmt`${b} × ${c} ÷ (π × ${r})`);
+        const f = row("有效面积", "m²", b*c*(r-h), fmt`${b} × ${c} × (${r} − ${h})`);
+        const k = row("实际占比", "%", 100*f/a, fmt`100 × ${f} ÷ ${a}`);
+    }, 2, {});
+    // 速度和角度如何联系
+    exercise("reference.s11", [["角速度","rad/s",200,10,500],["半径","m",0.4,0.01,1],["法向速度","m/s",1,-10,20],["诱导速度","m/s",3,-10,10],["桨距","°",6,-20,20]], ([o, r, n, v, t], row) => {
+        const x = row("切向速度", "m/s", o*r, fmt`${o} × ${r}`);
+        const y = row("轴向速度", "m/s", n+v, fmt`${n} + ${v}`);
+        const b = row("入流角", "°", angle(y,x), fmt`atan2°(${y}, ${x})`);
+        const a = row("有效攻角", "°", t-b, fmt`${t} − ${b}`);
+    }, 3, {});
+    // 转矩和轴功率
+    exercise("reference.s20", [["切向力","N",2,-10,10],["力臂","m",0.25,0,1],["角速度","rad/s",200,0,500]], ([f, r, o], row) => {
+        const q = row("转矩", "N·m", f*r, fmt`${f} × ${r}`);
+        const p = row("轴功率", "W", q*o, fmt`${q} × ${o}`);
+    }, 1, {});
+    // 同形符号要看分母
+    exercise("reference.s27", [["剪应力","Pa",0.036,0,0.1],["速度梯度","s⁻¹",2000,100,6000],["尖速","m/s",100,20,230],["盘内速率","m/s",20,0,50],["诱导速度","m/s",3,-12,12],["法向速度","m/s",2,-10,15]], ([s, g, u, p, v, n], row) => {
+        const d = row("动力黏度", "Pa·s", s/g, fmt`${s} ÷ ${g}`);
+        const m = row("前进比", "", p/u, fmt`${p} ÷ ${u}`);
+        const a = row("诱导入流比", "", v/u, fmt`${v} ÷ ${u}`);
+        const b = row("总入流比", "", (v+n)/u, fmt`(${v} + ${n}) ÷ ${u}`);
+    }, 3, {});
+}
+
+function setSolutionView(explain, live = false) {
+    if (live && !liveExample.firstChild) buildCalculator(currentFormula);
+    liveExample.hidden = !live;
+    liveToggle.setAttribute("aria-pressed", live);
+    copyState.textContent = "";
+    manualCopy.hidden = true;
     const fresh = explain && !worked.firstChild;
     if (fresh) showSolution(currentFormula.solution);
     worked.hidden = !explain;
-    list.hidden = explain;
-    termsToggle.setAttribute("aria-pressed", !explain);
+    list.hidden = explain || live;
+    termsToggle.setAttribute("aria-pressed", !list.hidden);
     workedToggle.setAttribute("aria-pressed", explain);
-    if (explain) {
+    if (explain || live) {
         if (fresh) worked.scrollTop = 0;
         preview.querySelectorAll(".chosen").forEach(node => node.classList.remove("chosen"));
     } else {
@@ -4076,6 +5786,7 @@ function setSolutionView(explain) {
         if (key) selectTerm(key, true);
     }
 }
+liveToggle.onclick = () => setSolutionView(false, true);
 termsToggle.onclick = () => setSolutionView(false);
 workedToggle.onclick = () => setSolutionView(true);
 
@@ -4092,7 +5803,10 @@ function openFormula(source, route, key, explain = false) {
         ...items.filter((entry) => !entry.operation).map((entry) =>
             entry.name + "（" + entry.unit + "） " + entry.explanation),
     ].join("\n");
-    currentFormula = { source, link, prompt, solution: solutions.get(route + "." + source.dataset.no) };
+    const anchor = route + "." + source.dataset.no;
+    const solution = solutions.get(anchor);
+    currentFormula = { source, link, prompt, anchor, solution, model: exercises.get(solution.exerciseId) };
+    liveExample.replaceChildren();
     worked.replaceChildren();
     $("#formula-name").textContent = "式 " + number;
     manualCopy.hidden = true;
@@ -4100,7 +5814,7 @@ function openFormula(source, route, key, explain = false) {
     preview.replaceChildren(...Array.from(source.querySelectorAll(":scope > math"), (node) => node.cloneNode(true)));
     list.replaceChildren();
     const extra = document.createElement("details");
-    extra.innerHTML = "<summary>运算符与读法</summary>";
+    extra.innerHTML = "<summary>特殊记号与读法</summary>";
     for (const item of items) {
         const row = document.createElement("button");
         row.className = "term";
@@ -4126,9 +5840,9 @@ function openFormula(source, route, key, explain = false) {
         (item.operation && items.some((entry) => !entry.operation) ? extra : list).append(row);
     }
     if (extra.childElementCount > 1) list.append(extra);
-    setSolutionView(explain);
+    setSolutionView(false, explain);
     meaning.showModal();
-    if (explain) worked.scrollTop = 0;
+    if (explain) liveExample.querySelector(".live-scroll").scrollTop = 0;
     list.scrollTop = 0;
     preview.scrollLeft = preview.scrollTop = 0;
     if (explain) list.querySelector(".term").setAttribute("aria-pressed", "true");
@@ -4137,7 +5851,9 @@ function openFormula(source, route, key, explain = false) {
 async function copyFormula(field) {
     const record = currentFormula;
     const selected = !list.hidden && list.querySelector('[aria-pressed="true"] .term-key');
-    const text = field === "prompt" && selected ? record.prompt + "\n请重点解释 " + termName(selected) + " 在这个式子里的作用。" : record[field];
+    const text = field === "prompt" && !liveExample.hidden && record.calculation ?
+        record.prompt + "\n" + record.calculation :
+        field === "prompt" && selected ? record.prompt + "\n请重点解释 " + termName(selected) + " 在这个式子里的作用。" : record[field];
     let copied = false;
     try {
         await navigator.clipboard.writeText(text);
@@ -4204,6 +5920,9 @@ function bindEquations(root, route, requested) {
             event.stopPropagation();
             openFormula(el, route, pickKey(event.target, el));
         };
+        for (const node of el.querySelectorAll("mo[data-k]")) {
+            if (basicOperators.has(node.dataset.k)) node.removeAttribute("data-k");
+        }
         el.id = "eq-" + no;
         el.tabIndex = 0;
         el.setAttribute("role", "button");
@@ -4217,10 +5936,10 @@ function bindEquations(root, route, requested) {
             const link = document.createElement("a");
             link.className = "eq-link";
             link.href = location.protocol === "file:" || route === "section" ? canonical + hash : hash;
-            link.title = "展开式 " + number + " 的推导与算例";
+            link.title = "展开式 " + number + " 的互动算例和推导";
             link.setAttribute("aria-label", link.title);
             link.setAttribute("aria-haspopup", "dialog");
-            link.textContent = display ? "式 " + number + " · 推导与算例" : "〔" + number + "〕";
+            link.textContent = display ? "式 " + number + " · 推导与试算" : "〔" + number + "〕";
             link.onclick = (event) => {
                 event.preventDefault();
                 event.stopPropagation();
@@ -4407,7 +6126,7 @@ function lesson(p) {
         ${crumb(p.stage ? stageName(p.stage) + " · " + stages[p.stage - 1].title : "预备课")}
         <h1>${p.stage ? `<span>${p.id}</span>` : ""}${p.title}</h1>
         <section class="demo" aria-label="交互图解"></section>
-        <aside class="math-guide"><b>点式号，看推导</b><span>点公式编号展开推导和算例，点符号查含义和单位。两处都能复制链接。</span></aside>
+        <aside class="math-guide"><b>点式号，调参数</b><span>拖动滑块或输入数值，观察结果和代入步骤。切到“公式推导”看推导，点符号查单位。</span></aside>
         <div class="prose">${p.body}</div>
         <div class="end"><button id="done" data-id="${p.id}"></button><a href="#reference">符号速查与资料</a></div>
         <div class="pager">
