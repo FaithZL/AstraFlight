@@ -1520,6 +1520,12 @@ body:has(dialog[open]) {
 .shear .journey { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px }
 .shear .journey button { background:var(--hint); border-radius:9px }
 .shear .journey .next { background:var(--strong); color:var(--sheet) }
+.shear .timer { margin-bottom: 8px }
+.shear .timer .journey { margin-top: 0 }
+.shear .timer .dual-play { border: 1px solid var(--accent) }
+.shear .timer .steady { border: 1px solid var(--border) }
+.shear .timer:not([hidden]) + .journey { margin: 0 }
+.shear .timer:not([hidden]) + .journey button { min-height: 40px }
 .shear .next::after { content:"→" }
 .shear .probes { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:5px }
 .shear .probes b { font-size:clamp(15px,4.4vw,18px) }
@@ -2554,7 +2560,7 @@ body:has(dialog[open]) {
       "title": "流体、密度、压强与黏性",
       "stage": 1,
       "question": "空气如何在表面施力？",
-      "body": "\u003cp>空气看不见，为什么能托住一架飞机？关键在于空气有质量，也能向物体表面施力。把手掌想象成一块小平板，我们先研究压力怎样从板的一面传到另一面。\u003c/p>\n\u003ch2>一立方米空气有多重\u003c/h2>\n\u003cp>液体和气体都会在持续的切向力作用下不断变形，统称流体。工程上通常把空气当成连续介质。取一个远大于分子间距、又远小于桨叶的体积，里面的质量除以体积就是局部\u003cstrong>密度\u003c/strong> \u003cspan class=\"with-mark\">\u003cspan class=\"expr\" data-expr=\"ρ\" data-no=\"s01\">\u003cmath>\u003cmi data-k=\"ρ\">ρ\u003c/mi>\u003c/math>\u003c/span>。\u003c/span>\u003c/p>\n\u003cp>选取 \u003cspan class=\"expr\" data-expr=\"ρ = 1.225 kg/m³\" data-no=\"01\">\u003cmath>\u003cmi data-k=\"ρ\">ρ\u003c/mi>\u003c/math>\u003cmath>\u003cmo lspace=\"0.22em\" rspace=\"0.25em\" data-k=\"=\">=\u003c/mo>\u003cmn>1.225\u003c/mn>\u003cmspace width=\".22em\">\u003c/mspace>\u003cmtext data-k=\"kg/m³\">kg/m³\u003c/mtext>\u003c/math>\u003c/span> 作算例。边长 1 m 的立方体容纳 1.225 kg 空气，10 L 即 0.01 m³ 容纳 12.25 g。每秒若有 5 m³ 空气穿过某处，每秒通过的质量就是 6.125 kg。让这股空气改变速度就要施力。\u003c/p>\n\u003cp>气体可以压缩。对于近似理想的干空气，\u003cspan class=\"with-mark\">\u003cspan class=\"expr\" data-expr=\"p = ρ R气 T绝对\" data-no=\"02\">\u003cmath>\u003cmi data-k=\"p\">p\u003c/mi>\u003c/math>\u003cmath>\u003cmo lspace=\"0.22em\" rspace=\"0.25em\" data-k=\"=\">=\u003c/mo>\u003cmi data-k=\"ρ\">ρ\u003c/mi>\u003cmsub data-k=\"R气\">\u003cmi>R\u003c/mi>\u003cmrow>\u003cmtext>气\u003c/mtext>\u003c/mrow>\u003c/msub>\u003cmsub data-k=\"T绝对\">\u003cmi>T\u003c/mi>\u003cmrow>\u003cmtext>绝对\u003c/mtext>\u003c/mrow>\u003c/msub>\u003c/math>\u003c/span>，\u003c/span>其中 \u003cspan class=\"expr\" data-expr=\"R气 ≈ 287 J/(kg·K)\" data-no=\"03\">\u003cmath>\u003cmsub data-k=\"R气\">\u003cmi>R\u003c/mi>\u003cmrow>\u003cmtext>气\u003c/mtext>\u003c/mrow>\u003c/msub>\u003c/math>\u003cmath>\u003cmo lspace=\"0.22em\" rspace=\"0.25em\" data-k=\"≈\">≈\u003c/mo>\u003cmn>287\u003c/mn>\u003cmspace width=\".22em\">\u003c/mspace>\u003cmtext data-k=\"J/(kg·K)\">J/(kg·K)\u003c/mtext>\u003c/math>\u003c/span>，绝对温度为摄氏温度加 273.15。固定压强升温，密度会降低。把 \u003cspan class=\"expr\" data-expr=\"ρ\" data-no=\"s05\">\u003cmath>\u003cmi data-k=\"ρ\">ρ\u003c/mi>\u003c/math>\u003c/span> 看成常数是一种近似，适用于研究一段密度变化很小的流动。\u003c/p>\n\u003ch2>表面力有两个方向\u003c/h2>\n\u003cp>垂直于表面的是法向，沿表面的是切向。静止空气的\u003cstrong>压强\u003c/strong> \u003cspan class=\"expr\" data-expr=\"p\" data-no=\"s06\">\u003cmath>\u003cmi data-k=\"p\">p\u003c/mi>\u003c/math>\u003c/span> 表示单位面积上的法向压力大小。\u003cspan class=\"expr\" data-expr=\"1 Pa = 1 N/m²\" data-no=\"04\">\u003cspan data-fact=\"Pa｜帕斯卡与牛顿每平方米是同一个压强单位的两种写法。\" hidden>\u003c/span>\u003cmath>\u003cmn>1\u003c/mn>\u003cmspace width=\".22em\">\u003c/mspace>\u003cmtext data-k=\"Pa\">Pa\u003c/mtext>\u003c/math>\u003cmath>\u003cmo lspace=\"0.22em\" rspace=\"0.25em\" data-k=\"=\">=\u003c/mo>\u003cmn>1\u003c/mn>\u003cmspace width=\".22em\">\u003c/mspace>\u003cmtext data-k=\"N/m²\">N/m²\u003c/mtext>\u003c/math>\u003c/span>（帕）。对一块平板，两面的压强都在把板向内推，因此净力要取差。\u003c/p>\n\u003cfigure class=\"aero-figure\">\u003cstrong>一块板，两面的压力方向相反\u003c/strong>\n\u003csvg role=\"img\" aria-label=\"上表面受力向下 2000 牛，下表面受力向上 2002.4 牛\" viewBox=\"0 0 336 172\">\n\u003cg text-anchor=\"middle\" fill=\"var(--ink)\">\n\u003ctext x=\"168\" y=\"21\">上表面　100 000 Pa\u003c/text>\n\u003crect x=\"35\" y=\"73\" width=\"266\" height=\"26\" rx=\"5\" fill=\"var(--ink)\"/>\n\u003ctext x=\"168\" y=\"91\" fill=\"var(--sheet)\">平板面积　0.02 m²\u003c/text>\n\u003ctext x=\"168\" y=\"162\">下表面　100 120 Pa\u003c/text>\n\u003c/g>\n\u003cpath d=\"M90 33v31m-6-7 6 7 6-7M168 33v31m-6-7 6 7 6-7M246 33v31m-6-7 6 7 6-7\" stroke=\"var(--flow)\" stroke-width=\"3\" fill=\"none\"/>\n\u003cpath d=\"M90 139v-31m-6 7 6-7 6 7M168 139v-31m-6 7 6-7 6 7M246 139v-31m-6 7 6-7 6 7\" stroke=\"var(--warm)\" stroke-width=\"3\" fill=\"none\"/>\n\u003c/svg>\u003cfigcaption>蓝箭头向下压，橙箭头向上推。这里只画方向，两边的压力大小非常接近。\u003c/figcaption>\u003c/figure>\n\n\u003cp>两面分别受力 2000 N 和 2002.4 N，最后向上只有 2.4 N。真实桨叶是曲面，各点的压强和朝向都不同，需要把许多小面的力按方向相加。\u003c/p>\n\u003ch2>只有一块板，为什么还要加第二块？\u003c/h2>\n\u003cp>刚才我们看的是空气怎样\u003cstrong>垂直推\u003c/strong>一块板。现在让这块板沿着自己的表面向右滑动。想象你一直用手推着它，周围的空气会不会被带着走？手又会不会感到空气在往回拖？这就是我们要研究的\u003cstrong>黏性剪切\u003c/strong>。\u003c/p>\n\u003ch3>第一步　只让一块板动起来\u003c/h3>\n\u003cp>为了看清接下来新加的板，把运动的板画在上方，只看它下方原本静止的空气。让板突然开始以 2 m/s 向右匀速运动。紧贴板面的空气跟着它一起走，这叫\u003cstrong>无滑移\u003c/strong>。再往下 1 mm 呢？2 mm 呢？只知道板速，还不能确定那两处的空气速度。\u003c/p>\n\u003cp>点“演示全过程”，先看左边的气层怎样被带动，再看右侧的速度箭头。箭头越长，表示这一层空气走得越快。第一步的两个橙色刻度只是测量位置，那里没有墙。\u003c/p>\n\u003cdiv class=\"shear\" role=\"group\" aria-label=\"从单块滑板到双板实验，再到桨叶边界层\">\u003c/div>\n\u003cp>\u003cstrong>动手看一看。\u003c/strong>选“单板”，点“复位”，比较启动后 5 ms 和 80 ms 的读数。板速始终是 2 m/s，离板 1 mm 处的空气却从约 0.02 m/s 加快到约 1.04 m/s。因为靠近板的空气先获得向右的动量，再通过黏性把动量传给更远的空气。影响逐渐向外传开，没有一条看得见的线告诉我们该把哪一层算成静止。\u003c/p>\n\u003cp>第一步用的是突然启动的宽平板模型，空气密度取 1.2 kg/m³，忽略边缘影响。“启动后”滑杆用毫秒，1 ms 是千分之一秒。图上的点标出各层在所选时刻的相对快慢。改变板速或黏度，相当于按新条件重新做一次实验。\u003c/p>\n\u003ch3>第二步　给空气另一端一个已知的速度\u003c/h3>\n\u003cp>现在点“加下板”。在运动板下方 1 mm 处放一块固定的平行玻璃板。刚才那里只是一个测点，空气可以运动。现在空气紧贴静止的下板，速度必须为零。\u003cstrong>我们用第二块板把原本不确定的速度变成了已知条件。\u003c/strong>\u003c/p>\n\u003cp>上板速度、下板速度和两者之间的距离，这三个条件都能控制了。两板相对的内表面之间，垂直量出的距离叫\u003cstrong>板间距\u003c/strong>。它与板的厚度、上板向右滑了多远都无关。动画把等待气流稳定的过程略去了，方便对照前后的速度分布。\u003c/p>\n\u003ch3>沿着箭头读出剪应力\u003c/h3>\n\u003cp>选“双板”，点“复位”。快的一层带动慢的一层，慢的一层也会拖住快的一层。于是空气向左拖上板、向右拉下板。要让上板匀速滑动，你得持续向右用力。橙色横条表示每平方米板面受到的拖拽有多强。动力黏度的滑杆用微帕秒（μPa·s），1 微帕秒等于百万分之一帕秒。\u003c/p>\n\u003cp>等流动稳定，假定空气分层平顺地流动、黏度均匀、沿板没有额外的压强差，并且远离两端。在这些条件下，每层传递的切向力相同，等厚的气层之间速度差也相同。这种流动叫\u003cstrong>平面库埃特流\u003c/strong>。上板为 2 m/s 时，半高处就是 1 m/s，箭头尖连成一条直线。双板图中每次调节都展示新条件下的稳态。\u003c/p>\n\u003cp>同样的速度差，挤在越窄的间隙里，每米高度上的速度变化就越大。这个变化率叫\u003cstrong>速度梯度\u003c/strong>。对空气这样的牛顿流体，剪应力大小等于动力黏度乘速度梯度的大小。这里速度沿高度均匀变化，所以可以直接把两端速度差的大小除以板间距。\u003c/p>\n\u003cdiv class=\"formula\">\u003cdiv class=\"eq\">\u003cdiv class=\"eq-body\" data-expr=\"τ = μ动力 × 速度差/板间距\" data-no=\"05\">\u003cmath display=\"block\">\u003cmi data-k=\"01_τ\">τ\u003c/mi>\u003c/math>\u003cmath display=\"block\">\u003cmo lspace=\"0.22em\" rspace=\"0.25em\" data-k=\"=\">=\u003c/mo>\u003cmsub data-k=\"μ动力\">\u003cmi>μ\u003c/mi>\u003cmrow>\u003cmtext>动力\u003c/mtext>\u003c/mrow>\u003c/msub>\u003cmo data-k=\"×\">×\u003c/mo>\u003cmfrac>\u003cmrow>\u003cmtext data-k=\"速度差\">速度差\u003c/mtext>\u003c/mrow>\u003cmrow>\u003cmtext data-k=\"板间距\">板间距\u003c/mtext>\u003c/mrow>\u003c/mfrac>\u003c/math>\u003c/div>\u003c/div>\u003c/div>\n\u003cp>\u003cspan class=\"expr\" data-expr=\"τ\" data-no=\"s09\">\u003cmath>\u003cmi data-k=\"01_τ\">τ\u003c/mi>\u003c/math>\u003c/span> 表示剪应力，单位是 Pa。\u003cspan class=\"expr\" data-expr=\"μ动力\" data-no=\"s10\">\u003cmath>\u003cmsub data-k=\"μ动力\">\u003cmi>μ\u003c/mi>\u003cmrow>\u003cmtext>动力\u003c/mtext>\u003c/mrow>\u003c/msub>\u003c/math>\u003c/span> 表示空气的动力黏度，单位是 Pa·s。两块板的速度差保持不变时，板间距减半，剪应力就会加倍。即使空气黏度很小，贴近桨面的速度梯度也可能很大。\u003c/p>\n\u003cp>\u003cstrong>试三次，每次只改一项。\u003c/strong>初始间距 1 mm 就是 0.001 m。速度差 2 m/s 除以它，得到每秒 2000 的速度梯度。空气的动力黏度取 0.000018 Pa·s，得到剪应力 0.036 Pa。点“间距减半”，剪应力变为 0.072 Pa。复位后把动力黏度从 18 调到 36 μPa·s，剪应力也会加倍，但速度箭头不变。最后把上板速度调到零，观察拖拽是否消失。\u003c/p>\n\u003ch3>第三步　把观察点移到真实桨叶上\u003c/h3>\n\u003cp>点“看桨叶”。先认出图里的固定下板，再把它想成放大后的一小块桨面。现在我们跟着桨叶一起运动，因此桨面看起来静止。上方没有玻璃板了，只有掠过桨面的气流。虚线标出接近外流速度的位置，空气可以继续向外延伸。\u003c/p>\n\u003cp>从贴壁静止到逐渐接近外流速度的这一薄层，叫\u003cstrong>边界层\u003c/strong>。图中保留相同的速度和厚度，方便你来回切换，比较直线和曲线。真实的边界层有多厚取决于位置和流动条件，不能像板间距那样用两块玻璃板定下来。\u003c/p>\n\u003cp>蓝色曲线在壁面附近弯得很急。想象拿一把直尺贴住曲线起点，顺着橙色虚线看，紧挨壁面往上走一小步，速度增加了多少？计算壁面摩擦要用这里的\u003cstrong>局部速度梯度\u003c/strong>。图中用一条抛物线做示意，真实桨叶上的速度分布需要测量或求解。\u003c/p>\n\u003cp>\u003cstrong>再回到最初的问题。\u003c/strong>桨叶带动近壁空气，空气也沿表面拖拽桨叶。电机要维持转速，就得为克服这部分摩擦提供功率。双板实验帮我们把这条因果关系看清楚。到了\u003ca href=\"#08\">第 08 课\u003c/a>，再看近壁空气为什么会倒着流，以及这和分离、失速有什么关系。\u003c/p>\n\u003cp>\u003cstrong>想一想\u003c/strong>　平板两面的压强同时增加 500 Pa，面积和朝向不变，净力增加多少？若下表面单独升高 50 Pa 呢？\u003c/p>\n\u003cdetails>\u003csummary>答案与理由\u003c/summary>\n\n\u003cp>同时增加时压差不变。只有下表面增加时多出 \u003cspan class=\"expr\" data-expr=\"50 × 0.02 = 1 N\" data-no=\"06\">\u003cspan data-fact=\"N｜压差 50 Pa 乘以受力面积 0.02 m²，得到增加的净力。\" hidden>\u003c/span>\u003cmath>\u003cmn>50\u003c/mn>\u003cmo data-k=\"×\">×\u003c/mo>\u003cmn>0.02\u003c/mn>\u003c/math>\u003cmath>\u003cmo lspace=\"0.22em\" rspace=\"0.25em\" data-k=\"=\">=\u003c/mo>\u003cmn>1\u003c/mn>\u003cmspace width=\".22em\">\u003c/mspace>\u003cmtext data-k=\"N\">N\u003c/mtext>\u003c/math>\u003c/span> 向上。若把平板倾斜，这 1 N 仍垂直于板，向上的分量会变小。\u003c/p>\n\u003c/details>\n"
+      "body": "\u003cp>空气看不见，为什么能托住一架飞机？关键在于空气有质量，也能向物体表面施力。把手掌想象成一块小平板，我们先研究压力怎样从板的一面传到另一面。\u003c/p>\n\u003ch2>一立方米空气有多重\u003c/h2>\n\u003cp>液体和气体都会在持续的切向力作用下不断变形，统称流体。工程上通常把空气当成连续介质。取一个远大于分子间距、又远小于桨叶的体积，里面的质量除以体积就是局部\u003cstrong>密度\u003c/strong> \u003cspan class=\"with-mark\">\u003cspan class=\"expr\" data-expr=\"ρ\" data-no=\"s01\">\u003cmath>\u003cmi data-k=\"ρ\">ρ\u003c/mi>\u003c/math>\u003c/span>。\u003c/span>\u003c/p>\n\u003cp>选取 \u003cspan class=\"expr\" data-expr=\"ρ = 1.225 kg/m³\" data-no=\"01\">\u003cmath>\u003cmi data-k=\"ρ\">ρ\u003c/mi>\u003c/math>\u003cmath>\u003cmo lspace=\"0.22em\" rspace=\"0.25em\" data-k=\"=\">=\u003c/mo>\u003cmn>1.225\u003c/mn>\u003cmspace width=\".22em\">\u003c/mspace>\u003cmtext data-k=\"kg/m³\">kg/m³\u003c/mtext>\u003c/math>\u003c/span> 作算例。边长 1 m 的立方体容纳 1.225 kg 空气，10 L 即 0.01 m³ 容纳 12.25 g。每秒若有 5 m³ 空气穿过某处，每秒通过的质量就是 6.125 kg。让这股空气改变速度就要施力。\u003c/p>\n\u003cp>气体可以压缩。对于近似理想的干空气，\u003cspan class=\"with-mark\">\u003cspan class=\"expr\" data-expr=\"p = ρ R气 T绝对\" data-no=\"02\">\u003cmath>\u003cmi data-k=\"p\">p\u003c/mi>\u003c/math>\u003cmath>\u003cmo lspace=\"0.22em\" rspace=\"0.25em\" data-k=\"=\">=\u003c/mo>\u003cmi data-k=\"ρ\">ρ\u003c/mi>\u003cmsub data-k=\"R气\">\u003cmi>R\u003c/mi>\u003cmrow>\u003cmtext>气\u003c/mtext>\u003c/mrow>\u003c/msub>\u003cmsub data-k=\"T绝对\">\u003cmi>T\u003c/mi>\u003cmrow>\u003cmtext>绝对\u003c/mtext>\u003c/mrow>\u003c/msub>\u003c/math>\u003c/span>，\u003c/span>其中 \u003cspan class=\"expr\" data-expr=\"R气 ≈ 287 J/(kg·K)\" data-no=\"03\">\u003cmath>\u003cmsub data-k=\"R气\">\u003cmi>R\u003c/mi>\u003cmrow>\u003cmtext>气\u003c/mtext>\u003c/mrow>\u003c/msub>\u003c/math>\u003cmath>\u003cmo lspace=\"0.22em\" rspace=\"0.25em\" data-k=\"≈\">≈\u003c/mo>\u003cmn>287\u003c/mn>\u003cmspace width=\".22em\">\u003c/mspace>\u003cmtext data-k=\"J/(kg·K)\">J/(kg·K)\u003c/mtext>\u003c/math>\u003c/span>，绝对温度为摄氏温度加 273.15。固定压强升温，密度会降低。把 \u003cspan class=\"expr\" data-expr=\"ρ\" data-no=\"s05\">\u003cmath>\u003cmi data-k=\"ρ\">ρ\u003c/mi>\u003c/math>\u003c/span> 看成常数是一种近似，适用于研究一段密度变化很小的流动。\u003c/p>\n\u003ch2>表面力有两个方向\u003c/h2>\n\u003cp>垂直于表面的是法向，沿表面的是切向。静止空气的\u003cstrong>压强\u003c/strong> \u003cspan class=\"expr\" data-expr=\"p\" data-no=\"s06\">\u003cmath>\u003cmi data-k=\"p\">p\u003c/mi>\u003c/math>\u003c/span> 表示单位面积上的法向压力大小。\u003cspan class=\"expr\" data-expr=\"1 Pa = 1 N/m²\" data-no=\"04\">\u003cspan data-fact=\"Pa｜帕斯卡与牛顿每平方米是同一个压强单位的两种写法。\" hidden>\u003c/span>\u003cmath>\u003cmn>1\u003c/mn>\u003cmspace width=\".22em\">\u003c/mspace>\u003cmtext data-k=\"Pa\">Pa\u003c/mtext>\u003c/math>\u003cmath>\u003cmo lspace=\"0.22em\" rspace=\"0.25em\" data-k=\"=\">=\u003c/mo>\u003cmn>1\u003c/mn>\u003cmspace width=\".22em\">\u003c/mspace>\u003cmtext data-k=\"N/m²\">N/m²\u003c/mtext>\u003c/math>\u003c/span>（帕）。对一块平板，两面的压强都在把板向内推，因此净力要取差。\u003c/p>\n\u003cfigure class=\"aero-figure\">\u003cstrong>一块板，两面的压力方向相反\u003c/strong>\n\u003csvg role=\"img\" aria-label=\"上表面受力向下 2000 牛，下表面受力向上 2002.4 牛\" viewBox=\"0 0 336 172\">\n\u003cg text-anchor=\"middle\" fill=\"var(--ink)\">\n\u003ctext x=\"168\" y=\"21\">上表面　100 000 Pa\u003c/text>\n\u003crect x=\"35\" y=\"73\" width=\"266\" height=\"26\" rx=\"5\" fill=\"var(--ink)\"/>\n\u003ctext x=\"168\" y=\"91\" fill=\"var(--sheet)\">平板面积　0.02 m²\u003c/text>\n\u003ctext x=\"168\" y=\"162\">下表面　100 120 Pa\u003c/text>\n\u003c/g>\n\u003cpath d=\"M90 33v31m-6-7 6 7 6-7M168 33v31m-6-7 6 7 6-7M246 33v31m-6-7 6 7 6-7\" stroke=\"var(--flow)\" stroke-width=\"3\" fill=\"none\"/>\n\u003cpath d=\"M90 139v-31m-6 7 6-7 6 7M168 139v-31m-6 7 6-7 6 7M246 139v-31m-6 7 6-7 6 7\" stroke=\"var(--warm)\" stroke-width=\"3\" fill=\"none\"/>\n\u003c/svg>\u003cfigcaption>蓝箭头向下压，橙箭头向上推。这里只画方向，两边的压力大小非常接近。\u003c/figcaption>\u003c/figure>\n\n\u003cp>两面分别受力 2000 N 和 2002.4 N，最后向上只有 2.4 N。真实桨叶是曲面，各点的压强和朝向都不同，需要把许多小面的力按方向相加。\u003c/p>\n\u003ch2>只有一块板，为什么还要加第二块？\u003c/h2>\n\u003cp>刚才我们看的是空气怎样\u003cstrong>垂直推\u003c/strong>一块板。现在让这块板沿着自己的表面向右滑动。想象你一直用手推着它，周围的空气会不会被带着走？手又会不会感到空气在往回拖？这就是我们要研究的\u003cstrong>黏性剪切\u003c/strong>。\u003c/p>\n\u003ch3>第一步　只让一块板动起来\u003c/h3>\n\u003cp>为了看清接下来新加的板，把运动的板画在上方，只看它下方原本静止的空气。让板突然开始以 2 m/s 向右匀速运动。紧贴板面的空气跟着它一起走，这叫\u003cstrong>无滑移\u003c/strong>。再往下 1 mm 呢？2 mm 呢？只知道板速，还不能确定那两处的空气速度。\u003c/p>\n\u003cp>点“演示全过程”，先看左边的气层怎样被带动，再看右侧的速度箭头。箭头越长，表示这一层空气走得越快。第一步的两个橙色刻度只是测量位置，那里没有墙。\u003c/p>\n\u003cdiv class=\"shear\" role=\"group\" aria-label=\"从单块滑板到双板实验，再到桨叶边界层\">\u003c/div>\n\u003cp>\u003cstrong>动手看一看。\u003c/strong>选“单板”，点“复位”，比较启动后 5 ms 和 80 ms 的读数。板速始终是 2 m/s，离板 1 mm 处的空气却从约 0.02 m/s 加快到约 1.04 m/s。因为靠近板的空气先获得向右的动量，再通过黏性把动量传给更远的空气。影响逐渐向外传开，没有一条看得见的线告诉我们该把哪一层算成静止。\u003c/p>\n\u003cp>第一步用的是突然启动的宽平板模型，空气密度取 1.2 kg/m³，忽略边缘影响。“运动时长”指从平板开始运动算起，已经过去了多少时间。滑杆用毫秒，1 ms 是千分之一秒。图上的点标出各层在所选时刻的相对快慢。改变板速或黏度，相当于按新条件重新做一次实验。\u003c/p>\n\u003ch3>第二步　给空气另一端一个已知的速度\u003c/h3>\n\u003cp>点“加下板”或直接\u003ca href=\"#01/couette\">打开双板启动实验\u003c/a>。这次先把两块平行板相隔 1 mm 放好，让板和空气都静止，再让上板突然向右运动。刚才那里只是一个测点，空气可以运动。现在空气紧贴静止的下板，速度必须为零。\u003cstrong>我们用第二块板把原本不确定的速度变成了已知条件。\u003c/strong>\u003c/p>\n\u003cp>上板速度、下板速度和两者之间的距离，这三个条件都能控制了。两板相对的内表面之间，垂直量出的距离叫\u003cstrong>板间距\u003c/strong>。它与板的厚度、上板向右滑了多远都无关。\u003c/p>\n\u003cp>\u003cstrong>从静止看到稳态。\u003c/strong>进入双板实验后可以看启动过程。想再看一次，点“重播启动”，或者慢慢拖动“运动时长”。0 ms 是上板启动前一刻。刚启动时，只有靠近上板的箭头明显变长。随后，越来越靠下的气层也被带动，蓝色曲线逐渐靠近橙色虚线。最右端的“稳态”给出最终的直线，实际流动是逐渐逼近它的。\u003c/p>\n\u003cp>为什么最后会变直？想象一层很薄的空气，上面的快气层向右拉它，下面的慢气层向左拖它。前者更强时，这层空气就向右加速。等两边的拉力平衡，它的速度便不再变化。稳定指的是每一层都保持自己的速度，空气仍然在流动。\u003c/p>\n\u003cp>动画放慢了启动过程。上板突然启动时，贴近它的空气速度变化最急，上板剪应力大，下板剪应力小。以默认参数为例，把滑杆停在 5 ms，两侧分别约为 0.0742 Pa 和 0.0053 Pa。到 40 ms 时，已经分别接近 0.0362 Pa 和 0.0358 Pa。等上下板的剪应力大小与稳态值相差不到 1% 时，画面会提示“接近稳态”。这是为了方便观察选取的标准。试着把板间距减半再重播，留意达到相似分布需要多少毫秒。\u003c/p>\n\u003ch3>沿着箭头读出剪应力\u003c/h3>\n\u003cp>选“双板”，点“复位”回到默认的稳态算例。快的一层带动慢的一层，慢的一层也会拖住快的一层。于是空气向左拖上板、向右拉下板。要让上板匀速滑动，你得持续向右用力。橙色横条表示每平方米板面受到的拖拽有多强。动力黏度的滑杆用微帕秒（μPa·s），1 微帕秒等于百万分之一帕秒。\u003c/p>\n\u003cp>等流动稳定，假定空气分层平顺地流动、黏度均匀、沿板没有额外的压强差，并且远离两端。在这些条件下，每层传递的切向力相同，等厚的气层之间速度差也相同。这种流动叫\u003cstrong>平面库埃特流\u003c/strong>。上板为 2 m/s 时，半高处就是 1 m/s，箭头尖连成一条直线。下式适用于这个稳态。启动过程中，速度分布还在变，上下板的剪应力要分别根据各自壁面附近的速度变化来算。\u003c/p>\n\u003cp>同样的速度差，挤在越窄的间隙里，每米高度上的速度变化就越大。这个变化率叫\u003cstrong>速度梯度\u003c/strong>。对空气这样的牛顿流体，剪应力大小等于动力黏度乘速度梯度的大小。这里速度沿高度均匀变化，所以可以直接把两端速度差的大小除以板间距。\u003c/p>\n\u003cdiv class=\"formula\">\u003cdiv class=\"eq\">\u003cdiv class=\"eq-body\" data-expr=\"τ = μ动力 × 速度差/板间距\" data-no=\"05\">\u003cmath display=\"block\">\u003cmi data-k=\"01_τ\">τ\u003c/mi>\u003c/math>\u003cmath display=\"block\">\u003cmo lspace=\"0.22em\" rspace=\"0.25em\" data-k=\"=\">=\u003c/mo>\u003cmsub data-k=\"μ动力\">\u003cmi>μ\u003c/mi>\u003cmrow>\u003cmtext>动力\u003c/mtext>\u003c/mrow>\u003c/msub>\u003cmo data-k=\"×\">×\u003c/mo>\u003cmfrac>\u003cmrow>\u003cmtext data-k=\"速度差\">速度差\u003c/mtext>\u003c/mrow>\u003cmrow>\u003cmtext data-k=\"板间距\">板间距\u003c/mtext>\u003c/mrow>\u003c/mfrac>\u003c/math>\u003c/div>\u003c/div>\u003c/div>\n\u003cp>\u003cspan class=\"expr\" data-expr=\"τ\" data-no=\"s09\">\u003cmath>\u003cmi data-k=\"01_τ\">τ\u003c/mi>\u003c/math>\u003c/span> 表示剪应力，单位是 Pa。\u003cspan class=\"expr\" data-expr=\"μ动力\" data-no=\"s10\">\u003cmath>\u003cmsub data-k=\"μ动力\">\u003cmi>μ\u003c/mi>\u003cmrow>\u003cmtext>动力\u003c/mtext>\u003c/mrow>\u003c/msub>\u003c/math>\u003c/span> 表示空气的动力黏度，单位是 Pa·s。两块板的速度差保持不变时，板间距减半，剪应力就会加倍。即使空气黏度很小，贴近桨面的速度梯度也可能很大。\u003c/p>\n\u003cp>\u003cstrong>试三次，每次只改一项。\u003c/strong>初始间距 1 mm 就是 0.001 m。速度差 2 m/s 除以它，得到每秒 2000 的速度梯度。空气的动力黏度取 0.000018 Pa·s，得到剪应力 0.036 Pa。点“间距减半”，剪应力变为 0.072 Pa。复位后把动力黏度从 18 调到 36 μPa·s，剪应力也会加倍，但速度箭头不变。最后把上板速度调到零，观察拖拽是否消失。\u003c/p>\n\u003ch3>第三步　把观察点移到真实桨叶上\u003c/h3>\n\u003cp>点“看桨叶”。先认出图里的固定下板，再把它想成放大后的一小块桨面。现在我们跟着桨叶一起运动，因此桨面看起来静止。上方没有玻璃板了，只有掠过桨面的气流。虚线标出接近外流速度的位置，空气可以继续向外延伸。\u003c/p>\n\u003cp>从贴壁静止到逐渐接近外流速度的这一薄层，叫\u003cstrong>边界层\u003c/strong>。图中保留相同的速度和厚度，方便你来回切换，比较直线和曲线。真实的边界层有多厚取决于位置和流动条件，不能像板间距那样用两块玻璃板定下来。\u003c/p>\n\u003cp>蓝色曲线在壁面附近弯得很急。想象拿一把直尺贴住曲线起点，顺着橙色虚线看，紧挨壁面往上走一小步，速度增加了多少？计算壁面摩擦要用这里的\u003cstrong>局部速度梯度\u003c/strong>。图中用一条抛物线做示意，真实桨叶上的速度分布需要测量或求解。\u003c/p>\n\u003cp>\u003cstrong>再回到最初的问题。\u003c/strong>桨叶带动近壁空气，空气也沿表面拖拽桨叶。电机要维持转速，就得为克服这部分摩擦提供功率。双板实验帮我们把这条因果关系看清楚。到了\u003ca href=\"#08\">第 08 课\u003c/a>，再看近壁空气为什么会倒着流，以及这和分离、失速有什么关系。\u003c/p>\n\u003cp>\u003cstrong>想一想\u003c/strong>　平板两面的压强同时增加 500 Pa，面积和朝向不变，净力增加多少？若下表面单独升高 50 Pa 呢？\u003c/p>\n\u003cdetails>\u003csummary>答案与理由\u003c/summary>\n\n\u003cp>同时增加时压差不变。只有下表面增加时多出 \u003cspan class=\"expr\" data-expr=\"50 × 0.02 = 1 N\" data-no=\"06\">\u003cspan data-fact=\"N｜压差 50 Pa 乘以受力面积 0.02 m²，得到增加的净力。\" hidden>\u003c/span>\u003cmath>\u003cmn>50\u003c/mn>\u003cmo data-k=\"×\">×\u003c/mo>\u003cmn>0.02\u003c/mn>\u003c/math>\u003cmath>\u003cmo lspace=\"0.22em\" rspace=\"0.25em\" data-k=\"=\">=\u003c/mo>\u003cmn>1\u003c/mn>\u003cmspace width=\".22em\">\u003c/mspace>\u003cmtext data-k=\"N\">N\u003c/mtext>\u003c/math>\u003c/span> 向上。若把平板倾斜，这 1 N 仍垂直于板，向上的分量会变小。\u003c/p>\n\u003c/details>\n"
     },
     {
       "id": "02",
@@ -6114,10 +6120,42 @@ const mountShear = (() => {
         for (let i=1; i<48; i++) sum+=(i%2 ? 4 : 2)*Math.exp(-((i*step)**2));
         return Math.max(0,1-2*step*sum/(3*Math.sqrt(Math.PI)));
     }
+    // Impulsively started plane Couette flow. z runs from the fixed wall (0)
+    // to the moving wall (1). Subtract the steady line, then solve the
+    // diffusion equation for the remainder in a sine basis.
+    function couette(speed, gapMm, viscosity, ms) {
+        const h=gapMm/1000, mu=viscosity*1e-6, nu=mu/1.2;
+        const steadyStress=mu*speed/h;
+        // Zero is the still frame immediately BEFORE the ideal velocity jump.
+        if (!ms || !speed) return {velocity:()=>0, upper:0, lower:0, steadyStress};
+        if (ms===Infinity) return {velocity:z=>speed*z, upper:steadyStress, lower:steadyStress, steadyStress};
+        const decay=Math.PI**2*nu*(ms/1000)/(h*h);
+        const modes=[];
+        let upper=1, lower=1;
+        for (let n=1; decay*n*n<32; n++) {
+            const weight=2*Math.exp(-decay*n*n);
+            upper+=weight;
+            lower+=n%2 ? -weight : weight;
+            modes.push((n%2 ? -weight : weight)/(n*Math.PI));
+        }
+        function velocity(z) {
+            if (z<=0 || z>=1) return speed*z;
+            let ratio=z;
+            for (let k=0;k<modes.length;k++) ratio+=modes[k]*Math.sin((k+1)*Math.PI*z);
+            return speed*Math.max(0,Math.min(1,ratio));
+        }
+        // Wall stresses use the two local derivatives, not the mean slope.
+        return {velocity, upper:steadyStress*upper, lower:steadyStress*Math.max(0,lower), steadyStress};
+    }
+
     function mount(root) {
         root.innerHTML=`<div class="modes" role="group" aria-label="选择实验步骤">
             <button>1 单板</button><button>2 双板</button><button>3 桨叶</button></div>
             <svg viewBox="0 0 336 258" role="img"></svg>
+            <div class="timer" hidden>
+                <label><span>运动时长</span><input type="range" min="0" max="40" step="0.1" value="0"><output></output></label>
+                <div class="journey"><button class="dual-play"></button><button class="steady"></button></div>
+            </div>
             <div class="journey"><button class="tour">演示全过程</button><button class="next"></button></div>
             <div class="tip"></div>
             <div class="readings" aria-live="polite"></div>
@@ -6128,9 +6166,11 @@ const mountShear = (() => {
             <div class="buttons"><button>暂停流动</button><button></button><button>复位</button></div>
             <div class="tips"></div>`;
         const get=s=>root.querySelector(s), svg=get("svg");
-        const [speed,age,gap,mu]=root.querySelectorAll("input");
+        const [speed,age,gap,mu]=root.querySelectorAll(":scope > label input");
+        const timer=get(".timer"), clock=get(".timer input");
+        const playDual=get(".dual-play"), jump=get(".steady");
         const steps=[...root.querySelectorAll(".modes button")];
-        const [tour,next,pause,compare,reset]=root.querySelectorAll(".journey button, .buttons button");
+        const [tour,next,pause,compare,reset]=root.querySelectorAll(":scope > .journey button, .buttons button");
         const reduced=matchMedia("(prefers-reduced-motion: reduce)");
         const fmt=n=>Number(n.toFixed(6));
         const mix=(a,b,f)=>a+(b-a)*f;
@@ -6144,10 +6184,12 @@ const mountShear = (() => {
         function sample() {
             const u=+speed.value, m=+mu.value, h=+gap.value;
             const nu=m*1e-6/1.2, depth=2000*Math.sqrt(nu*(+age.value/1000));
-            return {u,m,h, single:d=>u*erfc(d/depth)};
+            const ms=step!==1 || clock.value===clock.max ? Infinity : +clock.value;
+            return {u,m,h,ms, single:d=>u*erfc(d/depth), dualFlow:couette(u,h,m,ms)};
         }
         function paint() {
-            const {u,h,single}=sample();
+            const {u,h,ms,single,dualFlow}=sample();
+            const plateSpeed=ms===0 ? 0 : u;
             // Only the endpoints are physical models. Intermediate shapes illustrate
             // adding a boundary, then replacing the upper wall with free flow.
             const dual=ease(clamp(position)), wing=ease(clamp(position-1));
@@ -6155,7 +6197,7 @@ const mountShear = (() => {
             const top=mix(56,132-42*h,dual), height=mix(168,84*h,dual), floor=top+height;
             const rows=position===0?10:h<.8?4:6, x=210, scale=26;
             const v=t=>{
-                const bounded=u*mix(t,t*(2-t),wing);
+                const bounded=mix(dualFlow.velocity(t),u*t*(2-t),wing);
                 return dual===1 ? bounded : mix(single((1-t)*height/84),bounded,dual);
             };
             let graphic=txt(114,20,"气层运动",sea)+txt(262,20,"速度分布",blue)+
@@ -6174,19 +6216,23 @@ const mountShear = (() => {
             graphic+=layer(wing,line(57,top,323,top,blue,2,"5 5")+
                 txt(190,top-10,"外流  "+u+" m/s"+(u?"   →":""),blue));
             graphic+=layer(probes,txt(179,248,"下方仍是空气，橙色虚线是测点",hot,14))+
-                layer(boundary*clamp(1-2*wing),txt(168,244,u?"空气拖上板向左，拉下板向右":"两板都静止",sea,14))+
+                layer(boundary*clamp(1-2*wing),txt(168,244,
+                    !u?"两板都静止":ms===Infinity?"稳态 · 每升高相同距离，速度增量相同":"蓝线是当前速度，橙色虚线是稳态",ms===Infinity?sea:hot,14))+
                 layer(clamp(2*wing-1),path("M16 241Q16 217 136 240Q26 255 16 241Z",sea,1.5,pale)+
                     line(47,229,68,230,hot,4)+txt(234,243,"橙色桨面局部放大",hot,14));
             const upper=box(57,top-24,266,24,sea,4)+
-                txt(190,top-7,"滑板  ·  "+u+" m/s"+(u?"   →":""),paper)+
-                `<g clip-path="url(#sh-plate)"><g data-rate="${u}" data-stripe>${many(19,j=>line(36+16*j,top-3,42+16*j,top-3,paper,1.8))}</g></g>`;
+                txt(190,top-7,"滑板  ·  "+plateSpeed+" m/s"+(plateSpeed?"   →":""),paper)+
+                `<g clip-path="url(#sh-plate)"><g data-rate="${plateSpeed}" data-stripe>${many(19,j=>line(36+16*j,top-3,42+16*j,top-3,paper,1.8))}</g></g>`;
             let arrows=line(x,top,x,floor,dim,1.3,"3 4"), particles="";
+            if (step===1 && ms!==Infinity && u)
+                arrows+=layer(boundary,line(x,floor,x+scale*u,top,hot,2,"4 4"));
             for(let i=0;i<=rows;i++){
                 const t=i/rows, y=floor-t*height, rate=v(t);
                 arrows+=arrow(x,y,x+scale*rate,y,blue,2);
                 if(i>0 && i<rows) particles+=`<g data-rate="${rate}">${many(7,j=>dot(36+j*24+i%2*10,y,sea,2.8))}</g>`;
             }
             arrows+=path(many(41,i=>`${i?"L":"M"}${x+scale*v(i/40)} ${floor-i*height/40}`),blue,2.2);
+            if (step===1 && u) arrows+=layer(boundary,dot(x+scale*v(.5),132,blue,3.8));
             if (wing && u) arrows+=layer(wing,line(x,floor,x+scale*u,floor-height/2,hot,2.5,"4 4"));
             if (probes) for (const d of [1,2]) {
                 arrows+=layer(probes,dot(x+scale*single(d),top+84*d,hot,4));
@@ -6203,9 +6249,10 @@ const mountShear = (() => {
             });
         }
         function describe() {
-            const {u,m,h,single}=sample(), wing=step===2;
+            const {u,m,h,ms,single,dualFlow}=sample(), wing=step===2;
+            timeControls();
             const active=elapsed!==null;
-            get(".readings").setAttribute("aria-live",active && running ? "off" : "polite");
+            get(".readings").setAttribute("aria-live",(active || replay!==null) && running ? "off" : "polite");
             steps.forEach((button,i)=>button.setAttribute("aria-pressed",i===step));
             next.textContent=["加下板","看桨叶","回到单板"][step];
             tour.textContent=active?(running?"暂停演示":"继续演示"):"演示全过程";
@@ -6214,7 +6261,7 @@ const mountShear = (() => {
                 h===1?(wing?"层厚减半":"间距减半"):(h<1?"恢复 1 mm":"设为 0.5 mm");
             age.parentElement.hidden=step!==0;
             gap.parentElement.hidden=step===0;
-            for (const [input,name,unit] of [[speed,wing?"外流速度":"滑板速度","m/s"],[age,"启动后","ms"],
+            for (const [input,name,unit] of [[speed,wing?"外流速度":step===1?"设定板速":"滑板速度","m/s"],[age,"运动时长","ms"],
                 [gap,wing?"示意层厚":"板间距","mm"],[mu,"动力黏度","μPa·s"]]) {
                 input.previousElementSibling.textContent=name;
                 input.nextElementSibling.value=input.value+" "+unit;
@@ -6230,10 +6277,27 @@ const mountShear = (() => {
                 get(".tips").textContent="左右拖动滑板调速。只拖时间滑杆，看看同一测点的速度怎样变化。图中没有下板。";
                 return;
             }
+            if (!wing && ms!==Infinity) {
+                const half=Number(dualFlow.velocity(.5).toFixed(3));
+                const {upper,lower,steadyStress}=dualFlow;
+                const stage=!u?"保持静止":!ms?"启动前":upper<=steadyStress*1.01?"接近稳态":
+                    half<u*.1?"上层先动":"动量向下传递";
+                const stressText=n=>u && ms && n<.0001?"＜0.0001":Number(n.toFixed(4));
+                svg.setAttribute("aria-label",`${stage}，${ms} 毫秒，半高处速度 ${half} 米每秒，稳态目标为 ${fmt(u/2)} 米每秒。`);
+                get(".tip").textContent=`${stage} · 半高处 ${half} m/s`;
+                get(".readings").innerHTML=`<div class="probes">
+                    <div>上板剪应力<b>${stressText(upper)} Pa</b></div>
+                    <div>下板剪应力<b>${stressText(lower)} Pa</b></div></div>
+                    稳态目标 · 两侧均为 ${fmt(steadyStress)} Pa`;
+                get(".tips").textContent=!u?"上板速度为零，空气始终静止。":!ms?
+                    "0 ms 是启动前一刻。点“播放启动”或拖动时间，观察蓝线怎样向橙线靠近。":
+                    "上下板的剪应力显示大小。两侧越接近，空气的加速越弱。拖到最右端可查看最终稳态。";
+                return;
+            }
             const half=fmt(u*(wing ? .75 : .5)), slope=(wing?2:1)*u*1000/h, stress=m*slope/1e6;
             const gradient=+slope.toFixed(2), op=Math.abs(fmt(stress)-m*gradient/1e6)<1e-12 ? "=" : "≈";
             svg.setAttribute("aria-label",`${wing?"桨叶边界层":"两块平行板之间的空气"}，厚 ${h} 毫米。下端速度为零，半高处 ${half} 米每秒，顶端 ${u} 米每秒。`);
-            get(".tip").textContent=wing?"跟着桨叶看，上方的板换成了外流。":"贴着固定下板的空气，速度为零。";
+            get(".tip").textContent=wing?"跟着桨叶看，上方的板换成了外流。":"稳态 · 两板受到的剪应力大小相同。";
             get(".readings").innerHTML=`<div class="numbers"><span>半高速度 ${half} m/s</span><span>${wing?"壁面":""}梯度 ${gradient} s⁻¹</span></div>
                 <b>${wing?"壁面剪应力":"剪应力"} <span>${fmt(stress)} Pa</span></b>
                 <div class="scale" aria-hidden="true"><div style="width:${stress/.64*100}%"></div></div>
@@ -6244,8 +6308,37 @@ const mountShear = (() => {
                 "左边竖线量板间距。试着只增大黏度，稳定后的速度箭头不变，维持同样的板速却要更用力。";
         }
 
+        // Allow about six exponential time constants before the exact steady
+        // endpoint. Slow the first milliseconds down for the guided replay.
+        const duration=7, startAt=6.6;
+        let replay=null;
+        function syncRange() {
+            const steady=clock.value===clock.max;
+            const h=+gap.value/1000, nu=+mu.value*1e-6/1.2;
+            clock.max=(Math.ceil(6000*h*h/(Math.PI**2*nu))+.1).toFixed(1);
+            if (steady) clock.value=clock.max;
+        }
+        function seek(seconds) {
+            clock.value=seconds>=duration ? clock.max :
+                (+clock.max-.1)*clamp(seconds/duration)**2;
+        }
+        function startDual() {
+            clock.value=0;
+            replay=running && !reduced.matches && +speed.value ? -.4 : null;
+        }
+        function timeControls() {
+            const steady=clock.value===clock.max;
+            const playing=running && (replay!==null || elapsed!==null);
+            timer.hidden=step!==1;
+            const value=steady?"稳态":clock.value+" ms";
+            clock.nextElementSibling.value=value;
+            clock.setAttribute("aria-valuetext",value);
+            playDual.textContent=playing?"暂停播放":steady?"重播启动":+clock.value?"继续播放":"播放启动";
+            jump.textContent=steady?"回到静止":"看稳态";
+        }
         function requestTick() {
-            if (!disposed && visible && !frame && (position!==step || (running && (+speed.value || elapsed!==null)))) {
+            if (!disposed && visible && !frame &&
+                (position!==step || (running && (+speed.value || elapsed!==null || replay!==null)))) {
                 frame=requestAnimationFrame(tick);
             }
         }
@@ -6256,22 +6349,32 @@ const mountShear = (() => {
             let redraw=false;
             if (elapsed!==null && running) {
                 elapsed+=dt;
-                const to=elapsed<5.5?0:elapsed<11?1:2;
+                const to=elapsed<5.5?0:elapsed<startAt+duration+1.8?1:2;
                 const ageMs=Math.min(80,5+Math.floor(elapsed*16));
                 if (to!==step || (to===0 && +age.value!==ageMs)) {
                     step=to;
                     age.value=ageMs;
-                    describe();
+                    if (to===1) clock.value=0;
                     redraw=true;
                 }
-                if (elapsed>=13) {elapsed=null;describe()}
+                if (elapsed>=startAt+duration+4) {elapsed=null;redraw=true}
+            }
+            if (running && step===1 && (elapsed!==null || replay!==null)) {
+                if (replay!==null && position===1) replay+=dt;
+                const progress=replay ?? (elapsed-startAt);
+                if (now-lastPaint>=33 || progress>=duration) {
+                    const old=clock.value;
+                    seek(progress);
+                    if (old!==clock.value) redraw=true;
+                    if (replay!==null && progress>=duration) {replay=null;redraw=true}
+                }
             }
             if (position!==step && (elapsed===null || running)) {
                 position=reduced.matches ? step : position+Math.sign(step-position)*Math.min(Math.abs(step-position),dt*1.25);
                 if (Math.abs(step-position)<.0001) position=step;
                 redraw=redraw || position===step || now-lastPaint>=33;
             }
-            if (redraw) {paint(); lastPaint=now}
+            if (redraw) {describe();paint();lastPaint=now}
             if (running) for (const b of bands) {
                 b.x=(b.x+dt*b.rate)%b.period;
                 b.node.setAttribute("transform",`translate(${b.x} 0)`);
@@ -6286,31 +6389,56 @@ const mountShear = (() => {
             requestTick();
         }
         function select(i) {
-            elapsed=null;
+            elapsed=replay=null;
+            if (i===1 && step!==1) startDual();
             step=i;
             refresh();
         }
         function defaults() {
             speed.value=2;age.value=5;gap.value=1;mu.value=18;
+            syncRange();
+            clock.value=clock.max;
         }
         steps.forEach((button,i)=>button.onclick=()=>select(i));
         next.onclick=()=>select((step+1)%3);
         tour.onclick=()=>{
             if (elapsed===null) {
                 defaults();
+                replay=null;
                 elapsed=position=step=0;
                 running=true;
             } else running=!running;
             refresh();
         };
-        root.oninput=()=>select(step);
+        root.oninput=e=>{
+            if (e.target===gap || e.target===mu) syncRange();
+            select(step);
+        };
+        playDual.onclick=()=>{
+            const playing=running && (replay!==null || elapsed!==null);
+            elapsed=null;
+            if (playing) {
+                replay=null;
+                running=false;
+            } else {
+                if (clock.value===clock.max) clock.value=0;
+                replay=+clock.value ? duration*Math.sqrt(+clock.value/(+clock.max-.1)) : -.4;
+                running=true;
+            }
+            refresh();
+        };
+        jump.onclick=()=>{
+            clock.value=clock.value===clock.max ? 0 : clock.max;
+            select(1);
+        };
         pause.onclick=()=>{running=!running;refresh()};
         compare.onclick=()=>{
             if (step===0) age.value=+age.value===80?5:80;
-            else gap.value=+gap.value<1?1:.5;
+            else {gap.value=+gap.value<1?1:.5;syncRange()}
             select(step);
         };
         reset.onclick=()=>{defaults();select(step)};
+
         svg.onpointerdown=e=>{
             if (!e.target.matches(".handle") || !e.isPrimary) return;
             svg.setPointerCapture(e.pointerId);
@@ -6327,6 +6455,11 @@ const mountShear = (() => {
             if (visible) requestTick();
             else {cancelAnimationFrame(frame);frame=previous=0}
         });
+        syncRange();
+        if (location.hash==="#01/couette") {
+            step=position=1;
+            startDual();
+        }
         observer.observe(root);
         refresh();
         return ()=>{disposed=true;observer.disconnect();cancelAnimationFrame(frame)};
@@ -6899,7 +7032,7 @@ function render() {
     main.focus({ preventScroll: true });
     const route = id === "lab" ? "lab/" + sub : id;
     const linked = bindEquations(main, route, id === "lab" ? labEq : sub);
-    if (id === "01" && sub === "shear") $(".shear").scrollIntoView({ block: "start" });
+    if (id === "01" && (sub === "shear" || sub === "couette")) $(".shear").scrollIntoView({ block: "start" });
     else scrollTo(0, linked ? 0 : history.state?.y || 0);
     track();
 
