@@ -1278,6 +1278,13 @@ body:has(dialog[open]) {
     margin-left: auto;
     color: var(--accent);
 }
+.lab-work { margin: 12px 0 24px; font-size: 15px }
+.lab-work select { max-width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 8px; color: var(--strong) }
+#output th small { display: block; font-size: 12px; font-weight: 400; color: var(--text); white-space: nowrap }
+#output tr.selected-row td { background: var(--hint); color: var(--strong) }
+#output tr.selected-row td:first-child { box-shadow: inset 3px 0 var(--accent) }
+.prose details.demo-work { padding: 0; background: transparent; line-height: 1.65 }
+.prose .demo-work summary { font-size: 14px }
 .demo-work {
     margin-top: 15px;
     border-top: 1px solid var(--border);
@@ -3693,12 +3700,7 @@ body:has(dialog[open]) {
                 "局部入流|" + fmt(r.vi, 3) + " m/s",
                 "本环推力|" + fmt(r.dT, 3) + " N",
                 "每个环带既要符合叶素受力，又要符合穿过该环带的空气动量变化。柱子取自 rings 实验，虚线为 M4 配平的 2.878 m/s。两种模型还有其他假设差异。",
-                [
-                    [0, "半径占比 = r ÷ R × 100%", `${r.x} × 100%`],
-                    [1, "局部入流 vᵢ", `rings 实验 · 第 ${i} 环的 vi`],
-                    [2, "本环推力 ΔT", `rings 实验 · 第 ${i} 环的 dT`],
-                    "两个读数来自同一环带的预计算解。正文列出了求解入流和推力的联立方程。"
-                ],
+                ringSteps(i),
             ];
         },
         "rings",
@@ -3925,7 +3927,8 @@ body:has(dialog[open]) {
                     [0, "φ = arctan(诱导速度 ÷ 切向速度)", `arctan(${v} ÷ ${fmt(.775*tip,5)})`],
                     [1, "α = 桨距角 − φ", `6° − ${fmt(phi,5)}°`],
                     [2, "T = T₀ + (T₁ − T₀) × w", `${fmt(low,5)} + (${fmt(high,5)} − ${operand(fmt(low,5))}) × ${fmt(weight,2)}`],
-                    "以 0.01 m/s 为间隔查两个推力样本，w 为当前速度在这段区间内的相对位置。"
+                    "以 0.01 m/s 为间隔查两个推力样本，w 为当前速度在这段区间内的相对位置。",
+                    ...workedModels.diskSteps(6,v)
                 ],
             ];
         },
@@ -3965,8 +3968,7 @@ body:has(dialog[open]) {
                 "水平桨盘向上推，地面迫使气流向周围扩散。倍率取自地效实验数据，目标入流比还要乘推力倍率的平方根。蓝点示意流向，不表示计算出的流场。",
                 [
                     [0, "高度 H = (H ÷ R) × R", `${h} × 0.4375`],
-                    [1, "G = 近地推力 ÷ 远地推力", `地效实验 · H/R = ${h}`],
-                    [2, "目标入流比 = √G × 入流修正系数", `√${gain} × ${reduction}`]
+                    ...groundSteps(h)
                 ],
             ];
         },
@@ -4106,12 +4108,7 @@ body:has(dialog[open]) {
                 "分离程度|" + fmt(r.separation, 3),
                 "附加阻力矩|" + fmt(r.dragQ, 2) + " N·m",
                 "stall 实验只考虑机动修正。周期变距能在一个子步内归零，已经形成的分离却要逐渐恢复。因此 202 ms 仍有附加阻力矩。",
-                [
-                    `每步 2 ms，当前步数 = ${ms} ÷ 2 = ${i+1}。以下为 stall 实验记录，包含此前各步的影响。`,
-                    [0, "周期变距", `第 ${i+1} 步 · cyclic`],
-                    [1, "分离程度", `第 ${i+1} 步 · separation`],
-                    [2, "附加阻力矩", `第 ${i+1} 步 · dragQ`]
-                ],
+                stallSteps(ms,r),
             ];
         },
         "stall",
@@ -4134,10 +4131,11 @@ body:has(dialog[open]) {
                 "整盘推力|" + fmt(r.T, 2) + " N",
                 "step 实验选用强度 100 的理想定速组。轴向速度等于爬升分量加步初入流。满杆初期桨距迅速增大，随后轴向速度增大，来流角增大，攻角和推力又降下来。",
                 [
-                    [0, "桨距", `step 实验 · ${ms} ms 的 deg`],
+                    [0, "桨距 θ · step 实验记录", `第 ${ms/2} 步，t = ${ms} ms`],
+                    ["相对初始桨距变化","Δθ = θ(t) − θ(0)",`${r.deg}° − ${rows[0].deg}°`,fmt(r.deg-rows[0].deg,3)+"°"],
                     [1, "Uₐ = 法向空速 + 步初入流", `${r.Vn} + ${operand(r.viUsed)}`],
-                    [2, "整盘推力", `step 实验 · ${ms} ms 的 T`],
-                    "桨距和整盘推力取自理想定速组的预计算记录。"
+                    ...workedModels.diskSteps(r.deg,r.Ua),
+                    [2, "仿真记录 · step", `t = ${ms} ms，定速强度 100`]
                 ],
             ];
         },
@@ -4210,10 +4208,7 @@ body:has(dialog[open]) {
           : ""
       }
     </div>
-    <details class="demo-work" open>
-      <summary>${id === "25" ? "计算步数与实验读数" : "计算公式与代入"}</summary>
-      <div class="steps"></div>
-    </details>
+    ${calculationPanel}
     <p class="insight"></p>`;
         const el = (s) => root.querySelector(s),
             input = el("input"),
@@ -4249,17 +4244,7 @@ body:has(dialog[open]) {
                     return `<div>${label}<strong>${value}</strong></div>`;
                 })
                 .join("");
-            // A numeric key reuses the corresponding metric and its exact display precision.
-            // Named steps add intermediate quantities. Strings are notes about the model.
-            el(".steps").innerHTML = steps.map(step => {
-                if (typeof step === "string") return `<div class="note">${step}</div>`;
-                const [key, formula, substitution, extra] = step;
-                const metric = typeof key === "number" ? metrics.children[key] : null;
-                const label = metric ? metric.firstChild.textContent.trim() : key;
-                const result = metric ? metric.querySelector("strong").textContent : extra;
-                return `<div class="step"><b>${label}<strong>${result}</strong></b>
-                    <div>${formula}</div><div class="substitution">${substitution}</div></div>`;
-            }).join("");
+            el(".steps").innerHTML = calculationRows([...steps,lessonNotes[id]],metrics);
             // 仅渲染本页预置的图解与算式，不拼接输入内容。
             if (why !== lastCaption) {
                 el(".insight").innerHTML = why;
@@ -4747,6 +4732,7 @@ function buildCalculator(record) {
 // Each definition is keyed by the first anchor in its worked example. A step records the
 // substituted expression and returns the unrounded number for the next step.
 const exercises = new Map();
+const workedModels = {};
 {
     const { abs, atan2, cos, exp, max, min, sign, sin, sqrt, tanh, PI: pi } = Math;
     const rad = x => x * pi / 180, deg = x => x * 180 / pi;
@@ -4811,6 +4797,45 @@ const exercises = new Map();
         const d = scale * (0.0105 + 0.018 * cl * cl);
         return { l, d, force: l * cos(phi) - d * sin(phi), moment: r * (l * sin(phi) + d * cos(phi)) };
     }
+    // Use the same force projection as the worked examples and the embedded diagram.
+    function sectionSteps(pitch, axial, inflow) {
+        const r = rootRadius + 8.5*width, ut = 3200*pi/30*r, ua = axial+inflow;
+        const phi = atan2(ua,ut), alpha = rad(pitch)-phi, b = 5.7*abs(alpha);
+        const cl = lift(alpha), cd = .0105+.018*cl**2;
+        const factor = 1.225*(ut**2+ua**2)*.038*width/8;
+        const tipLoss = 1-.25*(r/radius)**8;
+        const {l,d,force,moment} = element(ut,pitch,ua,1.225,r,width,8);
+        return [
+            "M4 在 3200 RPM 下的第 9 个径向中点。θ 是总距角，φ 是来流角，α 是攻角。角度读数用度，计算升力系数时转为弧度。忽略盘内空速和地效。",
+            ["切向速度","Uₜ = Ωr",`3200 × π/30 × ${r}`,ut.toFixed(2)+" m/s"],
+            ["轴向速度","Uₐ = Vₙ + vᵢ",`${neat(axial)} + ${signedArg(inflow)}`,ua.toFixed(3)+" m/s"],
+            ["来流角","φ = arctan(Uₐ/Uₜ)",`arctan(${neat(ua)} ÷ ${neat(ut)})`,deg(phi).toFixed(3)+"°"],
+            ["攻角","α = θ − φ",`${neat(pitch)}° − ${signedArg(deg(phi))}°`,deg(alpha).toFixed(3)+"°"],
+            ["未限幅大小","b = 5.7 |α|",`5.7 × ${neat(abs(alpha))}`,neat(b)],
+            ["升力系数","C<sub>L</sub> = (880/1195.86) × sign(α) × f(b)",
+                b<=1.566 ? `b ≤ 1.566，f(b) = ${neat(b)}` : `f(b) = 1.566 + 0.174 tanh((${neat(b)} − 1.566)/0.174)`,cl.toFixed(4)],
+            ["阻力系数","C<sub>D</sub> = 0.0105 + 0.018 C<sub>L</sub>²",`0.0105 + 0.018 × ${signedArg(cl)}²`,cd.toFixed(4)],
+            ["单点力标尺","W = ½ρ(Uₜ² + Uₐ²)c Δr × 2/8",`1.225 × (${neat(ut)}² + ${signedArg(ua)}²) × 0.038 × ${width} ÷ 8`,neat(factor)+" N"],
+            ["升力","L = W C<sub>L</sub> [1 − 0.25(r/R)⁸]",`${neat(factor)} × ${signedArg(cl)} × ${neat(tipLoss)}`,neat(l)+" N"],
+            ["阻力","D = W C<sub>D</sub>",`${neat(factor)} × ${neat(cd)}`,neat(d)+" N"],
+            ["推力贡献","ΔT = L cos φ − D sin φ",`${neat(l)} × ${neat(cos(phi))} − ${neat(d)} × ${signedArg(sin(phi))}`,force.toFixed(5)+" N"],
+            ["转矩贡献","ΔQ = r(L sin φ + D cos φ)",`${r} × (${neat(l)} × ${signedArg(sin(phi))} + ${neat(d)} × ${neat(cos(phi))})`,moment.toFixed(5)+" N·m"],
+            "Ω 为角速度（rad/s），r、R、c、Δr 为局部半径、桨尖半径、弦长和条宽（m）。R = 0.4375 m，ρ 为密度（kg/m³）。Vₙ 和 vᵢ 分别为法向空速和诱导速度（m/s）。sign 取正负号，tanh 为双曲正切。系数无量纲。"
+        ];
+    }
+    function diskSteps(pitch, ua) {
+        const omega = 3200*pi/30;
+        const projected = integrate(omega,pitch,ua,1.225).force;
+        const r = rootRadius+8.5*width, phi = atan2(ua,omega*r);
+        const sample = element(omega*r,pitch,ua,1.225,r,width,8);
+        return [
+            ["第 9 环推力","ΔT = 8 × (L cos φ − D sin φ)",`8 × (${neat(sample.l)} × ${neat(cos(phi))} − ${neat(sample.d)} × ${signedArg(sin(phi))})`,neat(8*sample.force)+" N"],
+            ["整盘推力复算","T = Σ ΔT，合计 12 个环带",`桨距 ${pitch}°，轴向速度 ${neat(ua)} m/s，3200 RPM`,projected.toFixed(3)+" N"],
+            "L、D 为单点升力、阻力（N），φ 为来流角。纯轴向近似下同一环的 8 个方位相同。复算仅用叶素投影，和记录值可能略有差异。<a href='#section'>查看单个叶素的完整计算</a>。"
+        ];
+    }
+    Object.assign(workedModels, {sectionSteps,diskSteps,axis,iterate,blend,integrate,stall});
+
     const pointL = (o, t, v, d, r) => element(o * r, t, v, d, r, width, 8).l;
     const pointD = (o, t, v, d, r) => element(o * r, t, v, d, r, width, 8).d;
     function integrate(o, t, v, d, forward = 0, nr = 12, na = 8) {
@@ -6358,6 +6383,114 @@ function bindEquations(root, route, requested) {
 
 
 // Simple, scale-independent teaching diagrams. Use text labels in addition to colour.
+// All live panels use the same rows. Numeric keys reference a scene's formatted readings.
+function calculationRows(steps, metrics) {
+    return steps.map(step => {
+        if (typeof step === "string") return `<div class="note">${step}</div>`;
+        const [key, formula, substitution, extra] = step;
+        const metric = typeof key === "number" ? metrics.children[key] : null;
+        const label = metric ? metric.firstChild.textContent.trim() : key;
+        const result = metric ? metric.querySelector("strong").textContent : extra;
+        return `<div class="step"><b>${label}<strong>${result}</strong></b>
+            <div>${formula}</div><div class="substitution">${substitution}</div></div>`;
+    }).join("");
+}
+
+const calculationPanel = `<details class="demo-work" open>
+    <summary>计算公式与代入</summary><div class="steps"></div></details>`;
+
+// Units and assumptions belong to the example, not to a particular animation frame.
+const lessonNotes = {
+    start: "m 为质量（kg），g 为重力加速度（m/s²）。G 是重力大小，F 是向上为正的合力（N），a 是加速度（m/s²）。只看竖直方向的推力和重力。",
+    "01": "p 是压强，Δp 是下表面减上表面的压差（Pa），A 是面积（m²），F 是力（N）。各面压强均匀，忽略边缘。",
+    "02": "V 是同一条直线上的速度分量（m/s），向右为正。只比较平移，忽略侧风。",
+    "03": "ṁ 是质量流率（kg/s），F 是力（N），P 是理想功率（W）。每一帧按定常、等密度、进出口等压且无损失处理。",
+    "04": "ρ 为空气密度（kg/m³），v 为流速（m/s），q 为动压（Pa）。静压和总压都减去同一参考压强。同一流线、等高、不可压、无损且无外部加功。",
+    "05": "转速用 RPM，r 为距轴距离（m），U 为切向速度（m/s）。运动黏度用 m²/s，弦长用 m，声速用 m/s。Re、M 无量纲。仅计旋转来流。",
+    "06": "α 是攻角，q 为动压（Pa），S 为面积（m²），升阻系数无量纲。L、D 是升力和阻力（N）。适用于对称薄翼小攻角，阻力系数在图中固定。",
+    "07": "ρ 为密度（kg/m³），V 为来流速率（m/s），Γ 为环量（m²/s），L′ 为单位展长升力（N/m）。假定二维定常、不可压、无黏外流。",
+    "08": "α 是示意攻角（°），s 是从 0 到 1 的无量纲绘图参数，max 表示取较大值。",
+    "09": "qS 为动压乘面积（N），升力系数、诱阻系数、效率因子 e 和展弦比均无量纲。只比较同升力的有限翼诱导阻力（N）。",
+    "10": "θ 是桨距角，ψ 是方位角（°）。采用两片对置桨叶和单一余弦周期变距，忽略扭转。",
+    "11": "m 为质量（kg），g 为重力加速度（m/s²），T 为推力（N），ρ 为密度（kg/m³），R 为桨盘半径（m），vᵢ 为下洗速度（m/s），P 为功率（W）。仅适用于理想静风悬停。",
+    "12": "速度比均无量纲。x ≥ 0 用爬升解，x ≤ −2 用快速下降解，限于理想轴向流动。",
+    "13": "V、vₕ 用 m/s，T 用 N，ρ 用 kg/m³，有效面积用 m²，功率用 W，x 无量纲。固定推力、法向空速为零，只合计诱导与机身阻力功率。",
+    "14": "Ω 是角速度（rad/s），r 是半径（m），U 和轴向速度用 m/s。φ 是来流角，α 是攻角（°）。只看切向速度为正的截面，忽略盘内平移。",
+    "15": "悬停环带模型，等弦长、无扭转、小角度、忽略阻力与尖端损失。R 为桨尖半径，r 为环带中点半径，Δr 为宽度（m）。",
+    "16": "T 为一圈时间，h 为下降距离。假设恒定转速（RPM）和恒定向下对流速度（m/s），不计涡间作用。",
+    "17": "v 为入流速度（m/s），e 为自然常数。目标值突变后保持不变，按单一时间常数的一阶模型响应。",
+    "18": "Δt 是峰值间隔（ms），角度用度。转速恒定，两条曲线同频，滞后角为手动指定。",
+    "19": "U 是切向速度（m/s），R 是半径（m），μ 无量纲。速度取 0.75R 处，只计算正前行、正后行两个方位。",
+    "20": "F 是尾桨侧推力大小（N），转矩用 N·m，尾臂用 m。力垂直于力臂，功率比按相同密度、相同尾桨面积的理想悬停估算。",
+    "21": "Vₙ 是法向分量，Vₚ 是盘内速率（m/s）。图中空速水平向前，倾角以度表示，限于图示俯仰平面。",
+    "22a": "φ 为来流角，α 为攻角（°），速度用 m/s。T₀、T₁ 为相邻整盘推力样本（N）。转速和桨距固定，不含机动修正。",
+    "22b": "H 为桨毂高度，R 为半径（m）。各倍率无量纲。仅用于水平桨盘向上推、无额外来流的地效算例。",
+    "22c": "F 为阻力分量（N），ρ 为密度（kg/m³），A 为面积（m²），v 为带符号的空速（m/s）。线性阻尼为 0.02 N·s/m，仅计机身。",
+    "23": "转速用 RPM，推力用 N，转速比和传动比无量纲。桨距上限、密度与健康度保持不变。",
+    "24": "F 为向右为正的水平分力（N），滚转角用度。只改变方向，保持主桨和尾桨推力大小不变。",
+    "25": "固定转速、总距和入流，只施加机动修正。周期变距用度，时间用 ms，分离量无量纲，转矩用 N·m。",
+    "26": "M4 理想定速组，步长 2 ms。桨距用度，速度用 m/s，推力用 N。整盘复算按纯轴向来流，忽略机身自旋和盘内运动。"
+};
+
+const neat = n => String(Number(n.toPrecision(6)));
+const signedArg = n => n<0 ? `(${neat(n)})` : neat(n);
+function ringSteps(i) {
+    const {a,sigma} = window.lessonResults("rings")[1].items[0];
+    const theta = 2.8921722233*Math.PI/180, k = sigma*a/16, tip = 3200*Math.PI/30*.4375;
+    const r = .1+(i-.5)*.028125, x = r/.4375;
+    const lambda = Math.sqrt(k*k+2*k*theta*x)-k, vi = lambda*tip;
+    return [
+        ["环带宽度","Δr = (R − 桨根半径)/环数","(0.4375 − 0.1) ÷ 12","0.028125 m"],
+        ["中点半径","r = 桨根半径 + (序号 − ½)Δr",`0.1 + (${i} − 0.5) × 0.028125`,r.toFixed(7)+" m"],
+        ["半径占比","x = r/R",`${r.toFixed(7)} ÷ 0.4375 × 100%`,(100*x).toFixed(1)+"%"],
+        ["配方系数","k = σa/16",`${neat(sigma)} × ${neat(a)} ÷ 16`,neat(k)],
+        ["入流比","λ = √(k² + 2kθx) − k",`√(${neat(k)}² + 2 × ${neat(k)} × ${neat(theta)} × ${neat(x)}) − ${neat(k)}`,neat(lambda)],
+        ["局部入流","vᵢ = λΩR",`${neat(lambda)} × ${neat(tip)}`,vi.toFixed(3)+" m/s"],
+        ["本环推力","ΔT = 4πρvᵢ²rΔr",`4π × 1.225 × ${neat(vi)}² × ${neat(r)} × 0.028125`,(4*Math.PI*1.225*vi**2*r*.028125).toFixed(3)+" N"],
+        "σ 为实度，a 是升力斜率（rad⁻¹），θ 是桨距角（2.89217° 换算为 rad），ρ 是密度（kg/m³）。ΩR 为桨尖速度（3200 × π/30 × 0.4375 m/s）。图中读数来自 rings，复算用未舍入的环带中点。"
+    ];
+}
+
+function groundSteps(h) {
+    const smooth = x => {
+        const t = Math.max(0,Math.min(1,x));
+        return t*t*(3-2*t);
+    };
+    const far = smooth(1-h/1.55)/(4*Math.max(h,.55))**2;
+    const near = .14*smooth(1-h/.22)**2;
+    const e = far+near, g = 1+1.1*e, correction = 1-1.1*e;
+    return [
+        `高度比 z = H/R = ${h}。把输入限制到 0～1 得到 t，再算平滑权重 S = t²(3 − 2t)。`,
+        ["远项","A = S(1 − z/1.55) ÷ [4 max(z, 0.55)]²",`${neat(smooth(1-h/1.55))} ÷ (4 × ${Math.max(h,.55)})²`,neat(far)],
+        ["近项","B = 0.14 S(1 − z/0.22)²",`0.14 × ${neat(smooth(1-h/.22))}²`,neat(near)],
+        ["推力倍率","G = 1 + 1.1(A + B)",`1 + 1.1 × (${neat(far)} + ${neat(near)})`,neat(g)],
+        ["入流修正","K = 1 − 1.1(A + B)",`1 − 1.1 × ${neat(e)}`,neat(correction)],
+        ["目标入流比","v近 / v远 = √G × K",`√${neat(g)} × ${neat(correction)}`,neat(Math.sqrt(g)*correction)]
+    ];
+}
+
+function stallSteps(ms, row) {
+    const loading = ms<=200, elapsed = loading ? ms : ms-200, tau = loading ? 8 : 60;
+    const peak = workedModels.stall(12.5,12,1.5,13,6.5)/8;
+    const target = loading ? peak : 0, initial = loading ? 0 : peak*(1-Math.exp(-200/8));
+    const decay = Math.exp(-elapsed/tau), s = target+(initial-target)*decay;
+    // Contrast the 12° plateau with recovery at zero cyclic. This is an
+    // estimate from the experiment, not a general drag-coefficient model.
+    const records = window.lessonResults("stall")[0].rows;
+    const released = records.find(r=>r.ms===202), held = records.find(r=>r.ms===200);
+    const k = released.dragQ/released.separation, q = held.dragQ-k*held.separation;
+    return [
+        ["周期变距","θc = 12°（t ≤ 200 ms），之后为 0°",`t = ${ms} ms，步号 = ${ms} ÷ 2`,row.cyclic+"°"],
+        "每隔 45° 取一个方位 ψ。局部攻角 α = 12.5° + θc cos ψ − 1.5°。把 (|α| − 13°)/6.5° 限制到 0～1 得到 x，求八个 x²(3−2x) 的平均。",
+        ["分离目标","s目标 = Σ x²(3 − 2x) ÷ 8",loading?`(1 + 2 × ${neat((8*peak-1)/2)} + 5 × 0) ÷ 8`:"撤掉周期变距，0 ÷ 8",neat(target)],
+        ["剩余比例","b = exp(−Δt/τ)",`exp(−${elapsed} ÷ ${tau})`,neat(decay)],
+        ["分离程度","s = s目标 + (s初 − s目标)b",loading?`${neat(target)} × (1 − ${neat(decay)})`:`${neat(initial)} × ${neat(decay)}`,"≈ "+s.toFixed(3)],
+        "物理模型用 Q阻 = ρBc(R⁴ − r₀⁴)Ω²ΔC<sub>D</sub>/8。ρ 是密度（kg/m³），B 是桨片数，c、R、r₀ 分别是弦长、外半径和根部半径（m），Ω 是角速度（rad/s）。记录未单列附加阻力系数 ΔC<sub>D</sub>，下面用本组数据估算。",
+        ["阻力矩估算","Q ≈ Q周期 + k × s",`${loading?neat(q):0} + ${neat(k)} × ${neat(s)}`,"≈ "+((loading?q:0)+k*s).toFixed(2)+" N·m"],
+        `Δt 从最近一次指令变化算起，τ 建立时为 8 ms，恢复时为 60 ms。按第 25 课八方位模型近似。仅对这组记录，用 202 ms 的 Q/s 估计 k ≈ ${neat(k)} N·m，再从 200 ms 的 Q 减去 k × s 估计周期项。撤杆后周期项为零。记录值为 ${row.dragQ} N·m。`
+    ];
+}
+
 const mountFirstLessonFigures = (() => {
     const ink="var(--ink)", sea="var(--strong)", blue="var(--flow)", hot="var(--warm)",
         dim="var(--muted)", pale="var(--hint)", paper="var(--sheet)";
@@ -6409,7 +6542,8 @@ const mountFirstLessonFigures = (() => {
             return speed*Math.max(0,Math.min(1,ratio));
         }
         // Wall stresses use the two local derivatives, not the mean slope.
-        return {velocity, upper:steadyStress*upper, lower:steadyStress*Math.max(0,lower), steadyStress};
+        return {velocity, upper:steadyStress*upper, lower:steadyStress*Math.max(0,lower),
+            steadyStress, decay, terms:modes.length, upperFactor:upper, lowerFactor:Math.max(0,lower)};
     }
 
     function mountShear(root) {
@@ -6428,7 +6562,8 @@ const mountFirstLessonFigures = (() => {
             <label><span>板间距</span><input type="range" min="0.5" max="1.5" value="1" step="0.05"><output></output></label>
             <label><span>动力黏度</span><input type="range" min="5" max="40" value="18" step="1"><output></output></label>
             <div class="buttons"><button>暂停流动</button><button></button><button>复位</button></div>
-            <div class="tips"></div>`;
+            <div class="tips"></div>
+            ${calculationPanel}`;
         const get=s=>root.querySelector(s), svg=get("svg");
         const [speed,age,gap,mu]=root.querySelectorAll(":scope > label input");
         const timer=get(".timer"), clock=get(".timer input");
@@ -6449,7 +6584,7 @@ const mountFirstLessonFigures = (() => {
             const u=+speed.value, m=+mu.value, h=+gap.value;
             const nu=m*1e-6/1.2, depth=2000*Math.sqrt(nu*(+age.value/1000));
             const ms=step!==1 || clock.value===clock.max ? Infinity : +clock.value;
-            return {u,m,h,ms, single:d=>u*erfc(d/depth), dualFlow:couette(u,h,m,ms)};
+            return {u,m,h,ms,depth, single:d=>u*erfc(d/depth), dualFlow:couette(u,h,m,ms)};
         }
         function paint() {
             const {u,h,ms,single,dualFlow}=sample();
@@ -6512,8 +6647,61 @@ const mountFirstLessonFigures = (() => {
                 return {node, x:offset, rate:32*Number(node.dataset.rate), period:node.hasAttribute("data-stripe")?16:24};
             });
         }
+        function explain({u,m,h,ms,single,dualFlow,depth}, wing) {
+            const muSI = m / 1e6, gapSI = h / 1000;
+            const time = step === 0 ? +age.value : ms;
+            const rows = [
+                `U = ${u} m/s 是${wing ? "外流速度" : "板速"}，μ 是动力黏度（Pa·s），空气密度 ρ = 1.2 kg/m³。流体按牛顿流体处理，壁面无滑移。`,
+                ["动力黏度", "μ = 滑块读数 × 10⁻⁶", `${m} × 10⁻⁶`, muSI+" Pa·s"]
+            ];
+            if (time !== Infinity) rows.push(
+                ["运动黏度", "ν = μ ÷ ρ", `${muSI} ÷ 1.2`, neat(muSI/1.2)+" m²/s"],
+                ["运动时长", "t = 毫秒数 ÷ 1000", `${time} ÷ 1000`, time/1000+" s"]
+            );
+            if (step === 0) {
+                rows.push("宽平板突然启动，另一侧空气延伸到远处，初始静止。d 是到板面的距离。erfc 是余误差函数，用来描述速度随距离衰减。",
+                    ["扩散长度", "ℓ = 2√(νt)", `2√(${neat(muSI/1.2)} × ${time/1000}) m`, neat(depth)+" mm"]);
+                for (const d of [1,2]) {
+                    const v = single(d);
+                    rows.push([`离板 ${d} mm`, "v(d,t) = U × erfc(d/ℓ)",
+                        `${u} × erfc(${d} ÷ ${neat(depth)})`, (u && v<.001 ? "＜0.001" : +v.toFixed(3))+" m/s"]);
+                }
+            } else {
+                rows.push(`h = ${h} mm = ${gapSI} m 是${wing ? "示意层厚" : "板间距"}。z = y/h 从静止壁面向上量，范围 0 到 1。剪应力 τ = μ × ∂v/∂y，以下显示大小（Pa）。`);
+                if (!wing) rows.push("两板平行，上板突然启动，下板静止。假设层流、无沿程压强梯度、忽略边缘。");
+                if (ms === Infinity) {
+                    const slope = (wing ? 2 : 1)*u/gapSI;
+                    if (wing) rows.push("桨面附近用抛物线示意。h 由滑块指定，不能据此预测实际边界层厚度。");
+                    rows.push(["半高流速",wing ? "v = Uz(2 − z)" : "v = Uz",
+                        `${u} × 0.5${wing ? " × 1.5" : ""}`,fmt(u*(wing ? .75 : .5))+" m/s"],
+                        ["壁面速度梯度",wing ? "g = 2U/h" : "g = U/h",
+                         `${wing ? "2 × " : ""}${u} ÷ ${gapSI}`,neat(slope)+" s⁻¹"],
+                        ["壁面剪应力","τ = μg",`${muSI} × ${neat(slope)}`,fmt(muSI*slope)+" Pa"]);
+                } else {
+                    const {steadyStress,upper,lower,decay,terms,upperFactor,lowerFactor} = dualFlow;
+                    rows.push(["稳态目标","τ∞ = μU/h",`${muSI} × ${u} ÷ ${gapSI}`,fmt(steadyStress)+" Pa"]);
+                    if (!ms || !u) {
+                        rows.push(!ms ? "0 ms 表示启动前一刻。启动后的级数只适用于 t > 0。" : "设定板速为零，空气保持静止。",
+                            ["初始或静止状态","v = 0，τ = μ × 0",`${muSI} × 0`,"0 m/s · 0 Pa"]);
+                    } else {
+                        const half = dualFlow.velocity(.5);
+                        const stress = v => (v<.0001 ? "＜0.0001" : +v.toFixed(4))+" Pa";
+                        rows.push(["衰减参数","β = π²νt/h²",`π² × ${neat(muSI/1.2)} × ${ms/1000} ÷ ${gapSI}²`,neat(decay)],
+                            `第 n 项的权重 Eₙ = exp(−n²β)。Σ 表示从 n = 1 起相加。本帧保留 n²β ＜ 32 的 ${terms} 项，E₁ ≈ ${neat(Math.exp(-decay))}。β 和权重都无量纲。`,
+                            ["半高流速","v = U[z + 2Σ(−1)ⁿ Eₙ sin(nπz)/(nπ)]",
+                             `${u} × (0.5 + ${signedArg(half/u-.5)})`,+half.toFixed(3)+" m/s"],
+                            ["上板剪应力","τ上 = τ∞(1 + 2ΣEₙ)",`${neat(steadyStress)} × ${neat(upperFactor)}`,stress(upper)],
+                            ["下板剪应力","τ下 = τ∞[1 + 2Σ(−1)ⁿ Eₙ]",`${neat(steadyStress)} × ${neat(lowerFactor)}`,stress(lower)]);
+                    }
+                }
+            }
+            get(".steps").innerHTML = calculationRows(rows);
+        }
+
         function describe() {
-            const {u,m,h,ms,single,dualFlow}=sample(), wing=step===2;
+            const values=sample(), wing=step===2;
+            const {u,m,h,ms,single,dualFlow}=values;
+            explain(values,wing);
             timeControls();
             const active=elapsed!==null;
             get(".readings").setAttribute("aria-live",(active || replay!==null) && running ? "off" : "polite");
@@ -6992,6 +7180,7 @@ const mountFirstLessonFigures = (() => {
             <label>距轴距离<input type="range" min="1" max="5" step="0.5" value="3"><output></output></label>
             <div class="result"></div>
             <div class="actions"><button></button><button>迎角归零</button><button>复位</button></div>
+            ${calculationPanel}
             <figcaption>试着只调入流角。橙弧表示迎角，橙色箭头表示升力方向，始终垂直于相对来流。桨长 5 m，角速度 20 rad/s，图中速度为旋转线速度。移动橙点时保持所选入流角。动画已放慢，流线仅作示意。</figcaption>`;
         const get = s => root.querySelector(s);
         const [pitch,inflow,radius] = root.querySelectorAll("input");
@@ -7065,6 +7254,12 @@ const mountFirstLessonFigures = (() => {
                 <g transform="rotate(${theta} 222 59)">${wing+line(195,59,302,59,paper,1.4,"5 4")}</g>
                 <g transform="rotate(${phi} 222 59)">${lift}</g>`;
             drawAngles(theta,phi,alpha);
+            get(".steps").innerHTML = calculationRows([
+                ["旋转线速度","Uₜ = Ωr",`20 × ${r}`,20*r+" m/s"],
+                ["相对来流速率","V = Uₜ ÷ cos φ",`${20*r} ÷ cos(${phi}°)`,neat(20*r/Math.cos(radians(phi)))+" m/s"],
+                ["迎角","α = θ − φ",`${theta}° − ${phi}°`,alpha+"°"],
+                "Ω 是角速度（rad/s），r 是距轴距离（m）。θ 为桨距角，φ 为入流角。忽略盘内平移，固定入流角。仅示意对称翼型在小迎角附着流中的升力方向，不估算升力大小。"
+            ]);
             get(".result").textContent = alpha===0 ? "翼弦与来流重合，对称翼型的升力为零。" :
                 alpha>0 ? "桨距角大于入流角，迎角为正，升力朝上。" :
                           "桨距角小于入流角，迎角为负，升力朝下。";
@@ -7318,6 +7513,161 @@ function lesson(p) {
         progress();
     };
 }
+// Recalculate observable quantities from a selected row. A stored state
+// remains an input when the complete solver state is unavailable.
+function experimentSteps(name, r, i, rows) {
+    const result = (value,unit="") => neat(value)+(unit ? " "+unit : "");
+    switch (name) {
+    case "density": {
+        const ref = rows[0];
+        return [
+            "ρ 为密度（kg/m³），T 为推力（N）。只比较相同几何、转速、桨距和速度场下的密度效应。重新配平会改变桨距。",
+            ["固定桨距推力","T = T₀ × ρ/ρ₀",`${ref.fixedT} × ${r.density} ÷ ${ref.density}`,result(ref.fixedT*r.density/ref.density,"N")],
+            ["配平前后推力差","ΔT = trimT − fixedT",`${r.trimT} − ${r.fixedT}`,result(r.trimT-r.fixedT,"N")]
+        ];
+    }
+    case "drag": {
+        const v = r.Vx, force = -.5*1.225*r.area*v*Math.abs(v)-.02*v;
+        return [
+            "沿机头方向为正。空速 V 用 m/s，密度 ρ 用 kg/m³，面积 A 用 m²。只复算机身阻力，表中 ax 还包含旋翼等其他力。",
+            ["空速","V = 地速 − 风速",`${r.ground} − ${signedArg(r.wind)}`,result(r.ground-r.wind,"m/s")],
+            ["机身阻力","F = −½ρA V|V| − 0.02V",`−½ × 1.225 × ${r.area} × ${v} × ${Math.abs(v)} − 0.02 × ${v}`,result(force,"N")],
+            ["机身加速度贡献","a = F/m",`${neat(force)} ÷ 1.25 kg`,result(force/1.25,"m/s²")]
+        ];
+    }
+    case "stall":
+        return [lessonNotes["25"], ...stallSteps(r.ms,r),
+            ["操纵效率","η = 1 − 0.85s",`1 − 0.85 × ${r.separation}`,result(1-.85*r.separation)]];
+    case "trim":
+        return [
+            "仅看静风悬停。T、Ft 是主、尾推力（N），Q 为主轴负载矩（N·m），n 是转速（RPM）。主桨功率不含尾桨和传动损失。",
+            ["平衡滚转角","φ = arctan(−Ft/T)",`arctan(${-r.Ft} ÷ ${r.T})`,result(Math.atan(-r.Ft/r.T)*180/Math.PI,"°")],
+            ["主桨轴功率","P = QΩ，Ω = nπ/30",`${r.Q} × ${r.rpm} × π ÷ 30`,result(r.Q*r.rpm*Math.PI/30,"W")],
+            ["其余功率","ΔP = 电机轴功率 − P",`${r["Pm(W)"]} − ${neat(r.Q*r.rpm*Math.PI/30)}`,result(r["Pm(W)"]-r.Q*r.rpm*Math.PI/30,"W")]
+        ];
+    case "flow": {
+        if ("gain" in r) return [lessonNotes["22b"], ...groundSteps(r["h/R"])];
+        const vh = 2.8783023394, x = r.x, u = 10/vh;
+        const w = workedModels.blend(x,u), y = workedModels.iterate(x,u), f = workedModels.axis(x);
+        return [
+            "固定 M4 配平推力。悬停速度 vₕ = 2.8783 m/s，x = Vₙ/vₕ，斜流时 u = Vₚ/vₕ。Vₙ 和 Vₚ 分别为法向和盘内空速（m/s）。f 为第 22b 课的轴向入流比，下降段含经验过渡。",
+            ["轴向诱导速度","v轴 = vₕ f(x)",`${neat(vh)} × ${neat(f)}`,result(vh*f,"m/s")],
+            ["斜流迭代","y新 = 0.6y + 0.4/√(u² + (x+y)² + d² + 10⁻⁶)",`x = ${x}，u = 10 ÷ ${neat(vh)}，从 1/√(1+u²) 起迭代 14 次`,neat(y)],
+            ["斜流诱导速度","v斜 = vₕ[(1−w)f + wy]",`${neat(vh)} × [(1 − ${neat(w)}) × ${neat(f)} + ${neat(w)} × ${neat(y)}]`,result(vh*((1-w)*f+w*y),"m/s")],
+            "把 −x/0.8 限制到 0～1 得 t，d = 0.65t²(3−2t)。x ≥ 0 时 w = 1，下降时 w = u²/(1+u²)。"
+        ];
+    }
+    case "blade": {
+        const grid = "nr" in r, v = grid ? {deg:6,vi:2.8783,Vn:0,Vp:20} : r;
+        const nr = r.nr ?? 12, na = r.na ?? 8, ua = v.Vn+v.vi, omega = 3200*Math.PI/30;
+        const {force,moment} = workedModels.integrate(omega,v.deg,ua,1.225,v.Vp,nr,na);
+        return [
+            "第 22a 课 M4 叶素模型，3200 RPM。Uₐ 是轴向速度，Vₚ 为盘内空速（m/s）。每格升阻力 L、D（N）已计入桨片及方位权重，φ 是来流角，r 是半径（m）。",
+            ["轴向速度","Uₐ = Vₙ + vᵢ",`${v.Vn} + ${signedArg(v.vi)}`,result(ua,"m/s")],
+            ["整盘推力","T = Σ(L cos φ − D sin φ)",`${nr} 环 × ${na} 方位，桨距 ${v.deg}°，Vₚ = ${v.Vp} m/s`,result(force,"N")],
+            ["轴功率","P = Ω Σ r(L sin φ + D cos φ)",`3200 × π/30 × ${signedArg(moment)} N·m`,result(omega*moment,"W")],
+            "用表中精度复算，可能有舍入差异。<a href='#section'>查看单个叶素如何求升阻力</a>。"
+        ];
+    }
+    case "rings":
+        return [lessonNotes["15"], ...ringSteps(i+1),
+            ["合计推力","T = Σ ΔT", "将 12 行 dT 相加",result(rows.reduce((t,row)=>t+row.dT,0),"N")]];
+    case "wake": {
+        const base = rows.find(a=>a.vx===r.vx);
+        return [
+            "同一前飞速度下比较反打总距后的记录。vi 是当前入流，oldWake 是旧尾流速度（m/s），T 为推力（N）。差值只描述尾流滞后，不由此推算扰动 U。",
+            ["尾流速度差","Δv = oldWake − vi",`${r.oldWake} − ${signedArg(r.vi)}`,result(r.oldWake-r.vi,"m/s")],
+            ["相对初始推力变化","ΔT = T(t) − T(0)",`${r.T} − ${base.T}`,result(r.T-base.T,"N")]
+        ];
+    }
+    case "tail": {
+        const u = 144.73, x = r.Vz/u;
+        const cap = sign => Math.max(.62,1-2.4*Math.max(0,sign*x-.18));
+        const limit = window.lessonResults("tail")[0].items[1];
+        return [
+            "M4 静态推力上限 F₀ = 42.43128 N。按第 23 课算例，尾桨尖速约 144.73 m/s。Vz 为侧向空速（m/s），此处无机身自旋。这里只算主动推力范围，未叠加被动侧力。",
+            ["速度比","x = Vz ÷ 尾桨尖速",`${r.Vz} ÷ ${neat(u)}`,neat(x)],
+            "倍率 k(x) = max(0.62, 1 − 2.4 max(0, x − 0.18))，max 取较大值。",
+            ["负向下限","F下 = −F₀ k(−x)",`−${neat(limit)} × ${neat(cap(-1))}`,result(-limit*cap(-1),"N")],
+            ["正向上限","F上 = F₀ k(x)",`${neat(limit)} × ${neat(cap(1))}`,result(limit*cap(1),"N")]
+        ];
+    }
+    case "stability":
+        return [
+            "初始滚转扰动为 3°，杆量保持配平值。rollError 为当前误差（°），target 和 rate 为目标和实际滚转角速度（°/s）。只比较所选时刻。",
+            ["误差剩余比例","比例 = rollError ÷ 初始扰动",`${r.rollError} ÷ 3 × 100%`,result(r.rollError/3*100,"%")],
+            ["角速度误差","Δω = target − rate",`${r.target} − ${signedArg(r.rate)}`,result(r.target-r.rate,"°/s")]
+        ];
+    case "step":
+        return [
+            "Vn 为步初法向空速，viUsed 为本步使用的入流（m/s）。Qs 是传入转矩，Qa 是气动负载（N·m）。只用所选时刻的记录，步末 vi 留给下一步。",
+            ["轴向速度","Uₐ = Vn + viUsed",`${r.Vn} + ${signedArg(r.viUsed)}`,result(r.Vn+r.viUsed,"m/s")],
+            ["净转矩","ΔQ = Qs − Qa",`${r.Qs} − ${signedArg(r.Qa)}`,result(r.Qs-r.Qa,"N·m")],
+            ...(r.strength===100 ? workedModels.diskSteps(r.deg,r.Vn+r.viUsed) : [])
+        ];
+    case "timestep": {
+        const ref = rows[rows.length-1];
+        return [
+            "各组总时长 300 ms。innerMs 是内步长（ms），dy 是竖直位移（m），T 是末时刻推力（N）。拿最细步长作对照，它仍有数值误差。",
+            ["子步数","N = 总时长 ÷ 内步长",`300 ÷ ${r.innerMs}`,result(300/r.innerMs)],
+            ["位移差","Δy = dy − dy参考",`${r.dy} − ${ref.dy}`,result(r.dy-ref.dy,"m")],
+            ["推力差","ΔT = T − T参考",`${r.T} − ${ref.T}`,result(r.T-ref.T,"N")]
+        ];
+    }
+    }
+}
+
+// Keep original field names visible so the table and lesson text can be compared.
+const columnGuide = {
+    density:"密度 · kg/m³", fixedT:"固定桨距推力 · N", trimT:"配平推力 · N",
+    stick:"总距杆量 · 比例", deg:"桨距 · °", vi:"诱导速度 · m/s",
+    ground:"地速 · m/s", wind:"风速 · m/s", Vx:"前向空速 · m/s", area:"有效面积 · m²",
+    ax:"前向加速度 · m/s²", T:"主桨推力 · N", ms:"时刻 · ms", cyclic:"周期变距 · °",
+    separation:"普通分离量 · 比例", liftSep:"升力分离量 · 比例", efficiency:"操纵效率 · 比例",
+    dragQ:"附加阻力矩 · N·m", id:"机型", rpm:"主轴转速 · RPM", "W/A":"盘载 · N/m²",
+    Ft:"尾桨推力 · N", Q:"主桨转矩 · N·m", "Pm(W)":"电机轴功率 · W",
+    Vn:"法向空速 · m/s", f:"轴向入流比", axial:"轴向入流 · m/s", oblique:"斜流入流 · m/s",
+    "h/R":"高度比", gain:"推力倍率", reduction:"入流修正系数", targetRatio:"目标入流比",
+    Vp:"盘内速率 · m/s", Fx:"前向分力 · N", power:"轴功率 · W", nr:"径向格数", na:"方位数",
+    dT:"环带推力 · N", vx:"初始前速 · m/s", oldWake:"旧尾流 · m/s", U:"扰动强度 · 无量纲",
+    Vz:"侧向空速 · m/s", passive:"被动侧力 · N", min:"推力下限 · N", max:"推力上限 · N", tailW:"尾桨功率 · W",
+    assist:"辅助开关", rollError:"滚转误差 · °", target:"目标角速度 · °/s", rate:"实测角速度 · °/s", z:"侧移 · m",
+    strength:"定速强度 · 设定值", viUsed:"步初入流 · m/s", sep:"分离量 · 比例", Qa:"负载转矩 · N·m",
+    Qs:"传入转矩 · N·m", vy:"竖直速度 · m/s", sag:"动力衰减 · 比例",
+    outerMs:"外步长 · ms", innerMs:"内步长 · ms", dy:"竖直位移 · m"
+};
+function columnTitle(name,key) {
+    const label = key==="x" ? (name==="rings" ? "半径比" : "轴向速度比") : columnGuide[key];
+    return escapeText(key)+(label ? `<small>${label}</small>` : "");
+}
+
+function bindExperimentRows(name, results, out) {
+    const groups = results.filter(group=>group.rows);
+    out.querySelectorAll(".scroll").forEach((wrap,index)=>{
+        const {rows} = groups[index];
+        const panel = document.createElement("div");
+        panel.className = "lab-work";
+        panel.innerHTML = `<label>选行复算 <select aria-label="第 ${index+1} 张表的计算行"></select></label>${calculationPanel}`;
+        const select = panel.querySelector("select");
+        const tableRows = wrap.querySelectorAll("tbody tr");
+        rows.forEach((r,i)=>{
+            const [key,value] = Object.entries(r)[0];
+            const text = "ms" in r ? `${r.ms} ms` : `${key} = ${value}`;
+            const group = name==="stability" ? (r.assist ? "辅助开 · " : "辅助关 · ")
+                : name==="step" ? `强度 ${r.strength} · ` : name==="wake" ? `${r.vx} m/s · ` : "";
+            select.add(new Option(`第 ${i+1} 行 · ${group}${text}`,i));
+        });
+        function update() {
+            const i = select.selectedIndex;
+            tableRows.forEach((tr,j)=>tr.classList.toggle("selected-row",j===i));
+            panel.querySelector(".steps").innerHTML = calculationRows(experimentSteps(name,rows[i],i,rows));
+        }
+        select.onchange = update;
+        wrap.after(panel);
+        update();
+    });
+}
+
 function lab(name) {
     if (!Object.hasOwn(experiments, name)) name = "step";
     const [label, id, tip] = experiments[name];
@@ -7343,10 +7693,11 @@ function lab(name) {
                     if (items)
                         return `<pre>${escapeText(items.map((v) => (typeof v === "object" ? JSON.stringify(v, null, 2) : v)).join(" "))}</pre>`;
                     const keys = Object.keys(rows[0]);
-                    return `<div class="scroll"><table><thead><tr>${keys.map((k) => `<th>${escapeText(k)}</th>`).join("")}</tr></thead>
+                    return `<div class="scroll"><table><thead><tr>${keys.map((k) => `<th scope="col">${columnTitle(name,k)}</th>`).join("")}</tr></thead>
                    <tbody>${rows.map((r) => `<tr>${keys.map((k) => `<td>${escapeText(r[k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
                 })
                 .join("");
+            bindExperimentRows(name,results,out);
             out.animate([{ opacity: 0.35 }, { opacity: 1 }], 200);
         } catch (e) {
             out.textContent = "无法读取实验数据，" + e.message;
@@ -7364,6 +7715,26 @@ function diagram() {
         if (!doc?.body || !frame.isConnected) return;
         bindEquations(doc, "section", location.hash.split("/")[1]);
         doc.documentElement.style.colorScheme = state.dark ? "dark" : "light";
+        const detail = doc.getElementById("detail");
+        detail.insertAdjacentHTML("afterend",calculationPanel);
+        const style = doc.createElement("style");
+        style.textContent = `
+            .demo-work { font-size: 14px; overflow-wrap: anywhere }
+            .demo-work summary { color: var(--chord); font-weight: 600; padding: 10px 0; cursor: pointer }
+            .step { border-bottom: 1px solid var(--line); padding: 9px 12px; background: var(--panel) }
+            .step b { display: flex; gap: 8px; justify-content: space-between; align-items: baseline }
+            .step strong { font-size: 16px; color: var(--chord) }
+            .note { padding: 8px 0 }
+            .note, .substitution { color: var(--sub) }`;
+        doc.head.append(style);
+        const controls = ["pitch","axial","inflow"].map(key=>doc.getElementById(key));
+        const refresh = () => {
+            const values = controls.map(input=>input.valueAsNumber);
+            doc.querySelector(".steps").innerHTML = calculationRows(workedModels.sectionSteps(...values));
+        };
+        controls.forEach(input=>input.addEventListener("input",refresh));
+        doc.querySelectorAll("nav button").forEach(button=>button.addEventListener("click",refresh));
+        refresh();
         const resize = () =>
             (frame.style.height = Math.ceil(doc.body.getBoundingClientRect().height) + 2 + "px");
         new ResizeObserver(resize).observe(doc.body);
