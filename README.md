@@ -12,7 +12,7 @@
 
 [第 01 课 · 从单板到双板，再到桨叶](https://faithzl.github.io/AstraFlight/#01/shear)　点“演示全过程”观察空气如何被带动，或分步调整启动时间、板间距和黏度，对照桨叶附近的速度分布。
 
-[第 01 课 · 单板和桨叶有什么不同？](https://faithzl.github.io/AstraFlight/#01/compare)　拖动迎角，观察气流和升力的方向。把观察点从桨根移向桨尖，比较两处的线速度。
+[第 01 课 · 单板和桨叶有什么不同？](https://faithzl.github.io/AstraFlight/#01/compare)　分别调节桨距角和入流角，看橙色圆弧和迎角读数怎样变化。把观察点从桨根移向桨尖，比较两处的线速度。
 
 离线阅读时下载 [docs/index.html](docs/index.html)，用浏览器打开即可。
 

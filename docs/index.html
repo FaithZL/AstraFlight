@@ -1560,7 +1560,17 @@ body:has(dialog[open]) {
     font-weight: 600;
 }
 .blade-compare svg { max-width: none; margin: 0 }
-.blade-compare .result { padding: 9px 12px; border-radius: 10px; background: var(--hint); margin: 10px 0 4px }
+.blade-compare .angle-view { margin: 12px 0 4px; padding: 8px 0; border: 1px solid var(--border); border-radius: 12px }
+.blade-compare .angle-key { display: flex; justify-content: space-evenly; font-size: 14px; flex-wrap: wrap }
+.blade-compare .angle-key span { display: inline-flex; align-items: center; gap: 4px }
+.blade-compare .angle-key span::before { content: ""; width: 16px; border-top: 3px solid }
+.blade-compare .angle-key .plane::before { border-top: 2px dashed var(--muted) }
+.blade-compare .pitch { color: var(--strong) }
+.blade-compare .inflow { color: var(--flow) }
+.blade-compare .inflow input { accent-color: var(--flow) }
+.blade-compare .equation { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.3em; align-items: baseline; font-size: clamp(15px, 4vw, 19px); font-weight: 600 }
+.blade-compare .alpha { color: var(--warm) }
+.blade-compare .result { padding: 6px 10px; background: var(--hint); font-size: 14px; border-radius: 8px; margin: 6px 0 }
 .blade-compare label { display: grid; grid-template-columns: 5em 1fr 4em; align-items: center; gap: 6px }
 .blade-compare input { width: 100%; min-width: 0; height: 44px; margin: 0; accent-color: var(--accent) }
 .blade-compare output { text-align: right; font-weight: 600 }
@@ -6708,9 +6718,9 @@ const mountFirstLessonFigures = (() => {
     firstLesson.body = firstLesson.body.replace(question, `
         <h3>从一小块桨面看到整片桨叶</h3>
         <p>把镜头拉远。平移的单板上，每个点都一样快。旋转的桨叶上，每个点转一圈用时相同，靠近桨尖的点却要走更长的路。</p>
-        <p>左图从上往下看，右图跟着橙点看截面，统一让来流从左向右吹。先把<strong>迎角</strong>调到零，再慢慢抬起桨叶前缘。蓝色气流往哪边偏？橙色升力箭头又朝哪边？</p>
+        <p>左图从上往下看，右图跟着橙点看截面。连接桨叶前缘和后缘的直线叫<strong>翼弦线</strong>。从旋转平面量到翼弦线，得到<strong>桨距角 θ</strong>。从同一平面量到相对来流方向，得到<strong>入流角 φ</strong>。两者相减，就是<strong>迎角 α</strong>，也叫攻角。</p>
         <figure class="aero-figure blade-compare" aria-label="单板和桨叶有什么不同？"></figure>
-        <p>单板和桨叶表面都有黏性摩擦。上图的宽平板沿自身表面平移，忽略边缘，两侧气流对称。下图取一小段桨叶，迎角是截面前后缘连线与来流之间的夹角。前缘抬起时，两面的压强分布发生变化，桨叶把空气向下推，空气给桨叶向上的升力。</p>
+        <p>单板和桨叶表面都有黏性摩擦。上图的宽平板沿自身表面平移，忽略边缘，两侧气流对称。下图取一小段对称翼型的桨叶。保持桨距角为 9°，把入流角从 3° 调到 9°，再调到 10°。虽然桨叶姿态没变，迎角却从 6° 变到 0°，再变到 −1°。观察橙色圆弧怎样缩小、消失，再看升力箭头怎样反向。</p>
         <p>换成有前后缘的薄平板，给它合适的迎角，也能产生升力。真实桨叶还会沿长度改变截面形状和安装角。到<a href="#14">第 14 课</a>，我们再把这些小段的力加起来。</p>
         ${question}`);
 
@@ -6745,17 +6755,28 @@ const mountFirstLessonFigures = (() => {
                 <div><span>桨叶 · 旋转</span><span class="speed"></span></div>
                 <svg viewBox="0 0 384 118" role="img" aria-label="旋翼上的橙点标出所看的桨叶截面">
                     ${rotor+divider}
-                    <g class="section-flow"></g>
+                    <clipPath id="blade-flow-window"><rect x="118" y="1" width="266" height="116"/></clipPath>
+                    <g clip-path="url(#blade-flow-window)"><g class="section-flow"></g></g>
                     <g class="section"></g>
                 </svg>
             </div>
-            <div class="result" aria-live="polite"></div>
-            <label>迎角<input type="range" min="-8" max="8" step="1" value="6"><output></output></label>
+            <div class="angle-view">
+                <div class="angle-key">
+                    <span class="plane">旋转平面</span><span class="pitch">翼弦线</span><span class="inflow">相对来流</span>
+                </div>
+                <svg class="angles" role="img" viewBox="0 0 384 100"></svg>
+                <div class="equation" aria-live="polite" aria-atomic="true">
+                    <span>迎角 α</span> = <span class="pitch"></span> − <span class="inflow"></span> = <span class="alpha"></span>
+                </div>
+            </div>
+            <label class="pitch">桨距角 θ<input type="range" min="0" max="10" step="0.5" value="9"><output></output></label>
+            <label class="inflow">入流角 φ<input type="range" min="0" max="10" step="0.5" value="3"><output></output></label>
             <label>距轴距离<input type="range" min="1" max="5" step="0.5" value="3"><output></output></label>
+            <div class="result"></div>
             <div class="actions"><button></button><button>迎角归零</button><button>复位</button></div>
-            <figcaption>把橙点移向桨尖，看看来流怎样变快。桨长 5 m，角速度为 20 rad/s，乘以距轴距离就是线速度。图中采用对称翼型，忽略诱导速度。动画已放慢，流线为示意，升力箭头只表示方向。</figcaption>`;
+            <figcaption>试着只调入流角。橙弧表示迎角，橙色箭头表示升力方向，始终垂直于相对来流。桨长 5 m，角速度 20 rad/s，图中速度为旋转线速度。移动橙点时保持所选入流角。动画已放慢，流线仅作示意。</figcaption>`;
         const get = s => root.querySelector(s);
-        const [angle,radius] = root.querySelectorAll("input");
+        const [pitch,inflow,radius] = root.querySelectorAll("input");
         const [toggle,zero,reset] = root.querySelectorAll("button");
         const sliding = get(".sliding"), blades = get(".rotor");
         const parallel = get(".parallel"), flow = get(".section-flow");
@@ -6781,24 +6802,54 @@ const mountFirstLessonFigures = (() => {
             });
         }
         parallel.innerHTML = streams(false,0);
+        const radians = deg => deg*Math.PI/180;
+        const wing = path("M192 59C192 45 233 44 310 59C233 74 192 73 192 59Z",sea,2,sea);
+        const angles = get(".angles");
+        // In this side view the leading edge is on the left. SVG angles
+        // increase clockwise, so a nose-up chord and downward inflow are positive.
+        function drawAngles(theta,phi,alpha) {
+            const polar = (angle,r) => [r*Math.cos(radians(angle)),r*Math.sin(radians(angle))];
+            const arcRadius = 262;
+            const start = polar(phi,arcRadius), end = polar(theta,arcRadius);
+            const arc = `M${start} A${arcRadius} ${arcRadius} 0 0 ${alpha>0 ? 1 : 0} ${end}`;
+            const sector = alpha ? `<path d="${arc}L0 0Z" fill="${hot}" opacity=".12"/>` : "";
+            const chord = line(0,0,...polar(theta,293),sea,3);
+            const wind = arrow(0,0,...polar(phi,298),blue,2.5);
+            angles.innerHTML = `<g transform="translate(18 30)">
+                ${line(-5,0,305,0,dim,1.6,"6 5")}
+                <g transform="rotate(${theta}) scale(1.6) translate(-192 -59)" opacity=".17">${wing}</g>
+                ${sector+chord+wind}
+                ${alpha ? path(arc,hot,4) : line(0,0,...polar(theta,284),sea,3,"7 7")}
+                ${dot(0,0,ink,4)}
+                ${txt(322,6+polar((theta+phi)/2,arcRadius)[1],"α",hot,22)}
+            </g>`;
+            angles.setAttribute("aria-label",`桨距角 ${theta} 度，入流角 ${phi} 度，迎角 ${alpha} 度`);
+            get(".equation .alpha").textContent = alpha+"°";
+            get(".equation .pitch").textContent = theta+"°";
+            get(".equation .inflow").textContent = phi+"°";
+        }
         function render() {
-            const a = Number(angle.value), r = Number(radius.value);
-            angle.setAttribute("aria-valuetext",a+" 度");
-            radius.setAttribute("aria-valuetext",r+" 米");
-            angle.nextElementSibling.value = a+"°";
-            radius.nextElementSibling.value = r+" m";
+            const theta = Number(pitch.value), phi = Number(inflow.value), r = Number(radius.value);
+            const alpha = theta-phi;
+            for (const input of [pitch,inflow,radius]) {
+                input.setAttribute("aria-valuetext",input.value+(input===radius ? " 米" : " 度"));
+                input.nextElementSibling.value = input.value+(input===radius ? " m" : "°");
+            }
             get(".speed").textContent = 20*r+" m/s";
             get(".orbit").setAttribute("r",9.8*r);
             get(".station").setAttribute("transform",`translate(0 ${-9.8*r})`);
-            flow.innerHTML = streams(true,a);
-            const wing = path("M192 59C192 45 233 44 310 59C233 74 192 73 192 59Z",sea,2,sea)+
-                line(195,59,302,59,paper,1.4,"5 4");
-            get(".section").innerHTML =
-                `<g transform="rotate(${a} 222 59)">${wing}</g>`+
-                (a ? arrow(222,59,222,59-Math.sign(a)*44,hot,4)+point(222,59) : "");
-            get(".result").textContent = a===0 ? "两侧气流对称，单板和桨叶的升力都为零。" :
-                a>0 ? "单板无升力。桨叶使气流下偏，升力向上。" :
-                      "单板无升力。桨叶使气流上偏，升力向下。";
+            // Streamlines are defined relative to the incoming air, then
+            // rotated into the rotor frame. Lift stays normal to the inflow.
+            flow.innerHTML = streams(true,alpha);
+            flow.setAttribute("transform",`rotate(${phi} 222 59)`);
+            const lift = alpha ? arrow(222,59,222,59-Math.sign(alpha)*44,hot,4)+point(222,59) : "";
+            get(".section").innerHTML = `
+                <g transform="rotate(${theta} 222 59)">${wing+line(195,59,302,59,paper,1.4,"5 4")}</g>
+                <g transform="rotate(${phi} 222 59)">${lift}</g>`;
+            drawAngles(theta,phi,alpha);
+            get(".result").textContent = alpha===0 ? "翼弦与来流重合，对称翼型的升力为零。" :
+                alpha>0 ? "桨距角大于入流角，迎角为正，升力朝上。" :
+                          "桨距角小于入流角，迎角为负，升力朝下。";
             paintMotion();
         }
         function paintMotion() {
@@ -6813,7 +6864,7 @@ const mountFirstLessonFigures = (() => {
             const dt = previous ? Math.min(now-previous,60)/1000 : 0;
             previous = now;
             phase += 72*dt;
-            travel += 72*dt*Number(radius.value)/3;
+            travel += 72*dt*Number(radius.value)/(3*Math.cos(radians(Number(inflow.value))));
             paintMotion();
             frame = requestAnimationFrame(tick);
         }
@@ -6824,14 +6875,15 @@ const mountFirstLessonFigures = (() => {
             if (playing && visible) frame = requestAnimationFrame(tick);
         }
         toggle.onclick = () => {playing = !playing; sync()};
-        zero.onclick = () => {angle.value = 0; render()};
+        zero.onclick = () => {inflow.value = pitch.value; render()};
         reset.onclick = () => {
-            angle.value = angle.defaultValue;
+            pitch.value = pitch.defaultValue;
+            inflow.value = inflow.defaultValue;
             radius.value = radius.defaultValue;
             phase = travel = 0;
             render();
         };
-        angle.oninput = radius.oninput = render;
+        pitch.oninput = inflow.oninput = radius.oninput = render;
         const observer = new IntersectionObserver(([entry])=>{
             visible = entry.isIntersecting;
             sync();
