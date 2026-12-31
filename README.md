@@ -8,9 +8,11 @@
 
 **[打开交互教程](https://faithzl.github.io/AstraFlight/)**　[从预备课开始](https://faithzl.github.io/AstraFlight/#start)
 
-三阶段共 26 课，配有 30 个交互图解和 12 组预先计算的实验数据。可以在手机上拖动滑块、暂停动画、对照读数。学习进度保存在当前浏览器中。
+三阶段共 26 课，配有 31 个交互图解和 12 组预先计算的实验数据。可以在手机上拖动滑块、暂停动画、对照读数。学习进度保存在当前浏览器中。
 
 [第 01 课 · 从单板到双板，再到桨叶](https://faithzl.github.io/AstraFlight/#01/shear)　点“演示全过程”观察空气如何被带动，或分步调整启动时间、板间距和黏度，对照桨叶附近的速度分布。
+
+[第 01 课 · 单板和桨叶有什么不同？](https://faithzl.github.io/AstraFlight/#01/compare)　拖动迎角，观察气流和升力的方向。把观察点从桨根移向桨尖，比较两处的线速度。
 
 离线阅读时下载 [docs/index.html](docs/index.html)，用浏览器打开即可。
 

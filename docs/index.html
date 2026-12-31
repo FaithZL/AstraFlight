@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="description" content="零基础直升机空气动力学教程，26 课、30 个交互图解与 12 组飞行仿真实验数据。">
+  <meta name="description" content="零基础直升机空气动力学教程，26 课、31 个交互图解与 12 组飞行仿真实验数据。">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>直升机空气动力学 · AstraFlight</title>
   <meta name="theme-color" content="#0e161e">
@@ -1532,6 +1532,42 @@ body:has(dialog[open]) {
 .shear .readings { min-height:110px }
 .shear .tip { min-height:2.6em; display:grid; align-items:center }
 .shear .buttons button { white-space:nowrap }
+.blade-compare {
+    max-width: 540px;
+    background: var(--sheet);
+    font-variant-numeric: tabular-nums;
+    scroll-margin-top: calc(var(--top) + 12px);
+}
+.blade-compare .views {
+    margin-top: 6px;
+    display: grid;
+    grid-template-columns: 30% 1fr;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+}
+.blade-compare .strip {
+    background: var(--pale);
+    margin-top: 8px;
+    border-radius: 12px;
+    padding-top: 9px;
+}
+.blade-compare .strip div {
+    display: flex;
+    justify-content: space-between;
+    padding-inline: 12px;
+    color: var(--strong);
+    font-weight: 600;
+}
+.blade-compare svg { max-width: none; margin: 0 }
+.blade-compare .result { padding: 9px 12px; border-radius: 10px; background: var(--hint); margin: 10px 0 4px }
+.blade-compare label { display: grid; grid-template-columns: 5em 1fr 4em; align-items: center; gap: 6px }
+.blade-compare input { width: 100%; min-width: 0; height: 44px; margin: 0; accent-color: var(--accent) }
+.blade-compare output { text-align: right; font-weight: 600 }
+.blade-compare .actions { display: flex; gap: 6px; margin: 4px 0 10px }
+.blade-compare button { flex: 1; min-height: 44px; color: var(--strong); background: var(--hint); border-radius: 9px; font-weight: 600 }
+.blade-compare button:first-child { color: var(--sheet); background: var(--strong) }
+.blade-compare figcaption { font-size: 14px }
 
 
 /* Keep the result in view while scrolling through the adjustable parameters. */
@@ -3955,7 +3991,7 @@ body:has(dialog[open]) {
       <button class="primary play"></button><button class="reset">↺ 回到算例</button>
       <div class="presets" role="group" aria-label="快速对照">对照 ${presets[id].map((n) => `<button data-value="${n}">${n}</button>`).join("")}</div>
       ${
-          id === "01" ? `<a href="#01/shear">单板到桨叶 ↓</a>`
+          id === "01" ? `<a href="#01/shear">单板到桨叶 ↓</a><a href="#01/compare">单板与桨叶对比 ↓</a>`
           : lab ? `<a href="#lab/${lab}">实验数据 →</a>`
           : id === "14" ? '<a href="#section">叶素细节 →</a>'
           : ""
@@ -6094,7 +6130,7 @@ function bindEquations(root, route, requested) {
 
 
 // Simple, scale-independent teaching diagrams. Use text labels in addition to colour.
-const mountShear = (() => {
+const mountFirstLessonFigures = (() => {
     const ink="var(--ink)", sea="var(--strong)", blue="var(--flow)", hot="var(--warm)",
         dim="var(--muted)", pale="var(--hint)", paper="var(--sheet)";
     const txt = (x,y,t,c=ink,size=15) => `<text x="${x}" y="${y}" fill="${c}" text-anchor="middle" font-size="${size}">${t}</text>`;
@@ -6148,7 +6184,7 @@ const mountShear = (() => {
         return {velocity, upper:steadyStress*upper, lower:steadyStress*Math.max(0,lower), steadyStress};
     }
 
-    function mount(root) {
+    function mountShear(root) {
         root.innerHTML=`<div class="modes" role="group" aria-label="选择实验步骤">
             <button>1 单板</button><button>2 双板</button><button>3 桨叶</button></div>
             <svg viewBox="0 0 336 258" role="img"></svg>
@@ -6667,7 +6703,150 @@ const mountShear = (() => {
         "回到预备课的速度图，横轴是时间，纵轴是速度。橙线表示从静止匀加速，线下三角形面积就是实际位移。取蓝点的速度代表整步，左图得到零，右图得到整个矩形。缩小步长就能减小这块面积差。");
 
 
-    return mount;
+    const firstLesson = pages.find(p => p.id === "01");
+    const question = "<p><strong>想一想</strong>";
+    firstLesson.body = firstLesson.body.replace(question, `
+        <h3>从一小块桨面看到整片桨叶</h3>
+        <p>把镜头拉远。平移的单板上，每个点都一样快。旋转的桨叶上，每个点转一圈用时相同，靠近桨尖的点却要走更长的路。</p>
+        <p>左图从上往下看，右图跟着橙点看截面，统一让来流从左向右吹。先把<strong>迎角</strong>调到零，再慢慢抬起桨叶前缘。蓝色气流往哪边偏？橙色升力箭头又朝哪边？</p>
+        <figure class="aero-figure blade-compare" aria-label="单板和桨叶有什么不同？"></figure>
+        <p>单板和桨叶表面都有黏性摩擦。上图的宽平板沿自身表面平移，忽略边缘，两侧气流对称。下图取一小段桨叶，迎角是截面前后缘连线与来流之间的夹角。前缘抬起时，两面的压强分布发生变化，桨叶把空气向下推，空气给桨叶向上的升力。</p>
+        <p>换成有前后缘的薄平板，给它合适的迎角，也能产生升力。真实桨叶还会沿长度改变截面形状和安装角。到<a href="#14">第 14 课</a>，我们再把这些小段的力加起来。</p>
+        ${question}`);
+
+    function mountComparison(root) {
+        const point = (x,y) => dot(x,y,paper,6)+dot(x,y,hot,4);
+        const divider = line(114,6,114,112,"var(--border)",1.5);
+        // Wrap the plate at the edge of the top view so it never reverses.
+        const plate = box(42,7,30,104,sea,3)+
+            many(3,i=>arrow(37,24+35*i,9,24+35*i,sea,2.5))+
+            many(3,i=>line(102,24+35*i,77,24+35*i,dim,1.6,"5 6"))+point(57,59);
+        const rotor = ring(57,59,49,"var(--border)",1.5)+
+            `<circle class="orbit" cx="57" cy="59" fill="none" stroke="${hot}" stroke-dasharray="3 4"/>
+             <g class="rotor">`+
+            path("M53 58L50 12Q50 10 53 10H61L62 58ZM61 60L64 106Q64 108 61 108H53L52 60Z",sea,1,sea)+
+            dot(57,59,ink,7)+dot(57,59,paper,3)+
+            `<g class="station">${point(57,59)}</g></g>`;
+        root.innerHTML = `
+            <strong>单板和桨叶有什么不同？</strong>
+            <div class="views"><span>俯视运动</span><span>跟着橙点看截面</span></div>
+            <div class="strip">
+                <div><span>单板 · 平移</span><span>60 m/s</span></div>
+                <svg viewBox="0 0 384 118" role="img" aria-label="平板各处等速平移，两侧气流平行，升力为零">
+                    <svg width="114" height="118" overflow="hidden">
+                        <g class="sliding">${plate}<g transform="translate(114 0)">${plate}</g></g>
+                    </svg>
+                    ${divider}
+                    <g class="parallel"></g>
+                    ${box(128,55,248,8,sea,2)}
+                </svg>
+            </div>
+            <div class="strip">
+                <div><span>桨叶 · 旋转</span><span class="speed"></span></div>
+                <svg viewBox="0 0 384 118" role="img" aria-label="旋翼上的橙点标出所看的桨叶截面">
+                    ${rotor+divider}
+                    <g class="section-flow"></g>
+                    <g class="section"></g>
+                </svg>
+            </div>
+            <div class="result" aria-live="polite"></div>
+            <label>迎角<input type="range" min="-8" max="8" step="1" value="6"><output></output></label>
+            <label>距轴距离<input type="range" min="1" max="5" step="0.5" value="3"><output></output></label>
+            <div class="actions"><button></button><button>迎角归零</button><button>复位</button></div>
+            <figcaption>把橙点移向桨尖，看看来流怎样变快。桨长 5 m，角速度为 20 rad/s，乘以距轴距离就是线速度。图中采用对称翼型，忽略诱导速度。动画已放慢，流线为示意，升力箭头只表示方向。</figcaption>`;
+        const get = s => root.querySelector(s);
+        const [angle,radius] = root.querySelectorAll("input");
+        const [toggle,zero,reset] = root.querySelectorAll("button");
+        const sliding = get(".sliding"), blades = get(".rotor");
+        const parallel = get(".parallel"), flow = get(".section-flow");
+        let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let frame = 0, previous = 0, visible = false, phase = 0, travel = 0;
+
+        // Schematic streamlines around a symmetric section. Both views use
+        // the same dash spacing and time scale at the outer edge of the flow.
+        function streams(foil,alpha) {
+            const slope = Math.tan(alpha*Math.PI/180);
+            return many(8,i=>{
+                const side = i<4 ? -1 : 1, k = i%4;
+                const offset = side*[9,18,29,41][k];
+                const y = 59+offset, bend = side*[13,10,6,3][k];
+                const d = foil ?
+                    `M128 ${y} C165 ${y} 175 ${y+bend-30*slope} 218 ${y+bend}
+                     S306 ${y+65*slope} 376 ${y+(152-19*k)*slope}` :
+                    `M128 ${y}H376`;
+                return `<g stroke="${blue}" fill="none" stroke-linecap="round" opacity="${k ? 1 : .78}">
+                    <path d="${d}" opacity=".24" stroke-width="1.2"/>
+                    <path d="${d}" stroke-width="2.6" stroke-dasharray="6 ${[26,31,24,29][k]}"/>
+                    ${k===2 ? arrow(128,y,143,y,blue,2) : ""}</g>`;
+            });
+        }
+        parallel.innerHTML = streams(false,0);
+        function render() {
+            const a = Number(angle.value), r = Number(radius.value);
+            angle.setAttribute("aria-valuetext",a+" 度");
+            radius.setAttribute("aria-valuetext",r+" 米");
+            angle.nextElementSibling.value = a+"°";
+            radius.nextElementSibling.value = r+" m";
+            get(".speed").textContent = 20*r+" m/s";
+            get(".orbit").setAttribute("r",9.8*r);
+            get(".station").setAttribute("transform",`translate(0 ${-9.8*r})`);
+            flow.innerHTML = streams(true,a);
+            const wing = path("M192 59C192 45 233 44 310 59C233 74 192 73 192 59Z",sea,2,sea)+
+                line(195,59,302,59,paper,1.4,"5 4");
+            get(".section").innerHTML =
+                `<g transform="rotate(${a} 222 59)">${wing}</g>`+
+                (a ? arrow(222,59,222,59-Math.sign(a)*44,hot,4)+point(222,59) : "");
+            get(".result").textContent = a===0 ? "两侧气流对称，单板和桨叶的升力都为零。" :
+                a>0 ? "单板无升力。桨叶使气流下偏，升力向上。" :
+                      "单板无升力。桨叶使气流上偏，升力向下。";
+            paintMotion();
+        }
+        function paintMotion() {
+            blades.setAttribute("transform",`rotate(${-phase} 57 59)`);
+            // The plan views share a scale of 9.8 pixels per metre.
+            const distance = phase*Math.PI/180 * (9.8*3);
+            sliding.setAttribute("transform",`translate(${-distance%114} 0)`);
+            parallel.setAttribute("stroke-dashoffset",-phase);
+            flow.setAttribute("stroke-dashoffset",-travel);
+        }
+        function tick(now) {
+            const dt = previous ? Math.min(now-previous,60)/1000 : 0;
+            previous = now;
+            phase += 72*dt;
+            travel += 72*dt*Number(radius.value)/3;
+            paintMotion();
+            frame = requestAnimationFrame(tick);
+        }
+        function sync() {
+            cancelAnimationFrame(frame);
+            previous = 0;
+            toggle.textContent = playing ? "暂停动画" : "播放动画";
+            if (playing && visible) frame = requestAnimationFrame(tick);
+        }
+        toggle.onclick = () => {playing = !playing; sync()};
+        zero.onclick = () => {angle.value = 0; render()};
+        reset.onclick = () => {
+            angle.value = angle.defaultValue;
+            radius.value = radius.defaultValue;
+            phase = travel = 0;
+            render();
+        };
+        angle.oninput = radius.oninput = render;
+        const observer = new IntersectionObserver(([entry])=>{
+            visible = entry.isIntersecting;
+            sync();
+        });
+        render();
+        sync();
+        observer.observe(root);
+        return () => {observer.disconnect(); cancelAnimationFrame(frame)};
+    }
+
+    return root => {
+        const stopShear = mountShear(root.querySelector(".shear"));
+        const stopComparison = mountComparison(root.querySelector(".blade-compare"));
+        return () => {stopShear(); stopComparison()};
+    };
 })();
 
 function plain(html) {
@@ -6819,7 +6998,7 @@ function home() {
     main.insertAdjacentHTML(
         "beforeend",
         `
-        <div class="heading"><h2>学习路线</h2><span>3 个阶段　/　26 课　/　30 个交互图解</span></div>
+        <div class="heading"><h2>学习路线</h2><span>3 个阶段　/　26 课　/　31 个交互图解</span></div>
         <div class="stages">${stages
             .map(
                 (s, i) => `<button>
@@ -6860,8 +7039,8 @@ function lesson(p) {
         </div></article>`;
     colorIllustrations();
     const stopMain = window.mountLessonDemo($(".demo"), p.id);
-    const stopShear = p.id === "01" ? mountShear($(".shear")) : null;
-    stopDemo = () => { stopMain(); stopShear?.(); };
+    const stopFigures = p.id === "01" ? mountFirstLessonFigures(main) : null;
+    stopDemo = () => { stopMain(); stopFigures?.(); };
     $("#done").onclick = () => {
         state.done =
             state.done.includes(p.id) ? state.done.filter((id) => id !== p.id) : [...state.done, p.id];
@@ -7033,6 +7212,7 @@ function render() {
     const route = id === "lab" ? "lab/" + sub : id;
     const linked = bindEquations(main, route, id === "lab" ? labEq : sub);
     if (id === "01" && (sub === "shear" || sub === "couette")) $(".shear").scrollIntoView({ block: "start" });
+    else if (id === "01" && sub === "compare") $(".blade-compare").scrollIntoView({ block: "start" });
     else scrollTo(0, linked ? 0 : history.state?.y || 0);
     track();
 
